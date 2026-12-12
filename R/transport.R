@@ -994,7 +994,7 @@ SubprocessCLITransport <- R6::R6Class(
             if (grepl("{", s, fixed = TRUE)) fail("No such file or directory")
             fail(paste0("cannot read '", s, "'"))
           }
-          text <- sub("^﻿", "", text)
+          text <- sub("^\ufeff", "", text)
         }
         parsed <- tryCatch(jsonlite::fromJSON(text, simplifyVector = FALSE),
                            error = function(e) e)

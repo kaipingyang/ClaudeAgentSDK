@@ -314,3 +314,14 @@ test_that("unknown tool_use_result fields such as notText and part are kept", {
   expect_true(msg$tool_use_result$notText)
   expect_equal(msg$tool_use_result$part$total, 3)
 })
+
+test_that("a settings file with a BOM, relative to cwd, is merged with the sandbox", {
+  dir <- withr::local_tempdir()
+  con <- file(file.path(dir, "s.json"), "wb")
+  writeBin(c(as.raw(c(0xef, 0xbb, 0xbf)), charToRaw('{"model":"m"}')), con)
+  close(con)
+  out <- settings_json(ClaudeAgentOptions(cwd = dir, settings = "s.json",
+                                          sandbox = list(enabled = TRUE)))
+  expect_equal(out$model, "m")
+  expect_true(out$sandbox$enabled)
+})
