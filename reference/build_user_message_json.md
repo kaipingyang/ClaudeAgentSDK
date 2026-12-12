@@ -5,7 +5,11 @@ Build an outgoing user-message JSON string
 ## Usage
 
 ``` r
-build_user_message_json(prompt, session_id = "default")
+build_user_message_json(
+  prompt,
+  session_id = "default",
+  verbatim_prompts = FALSE
+)
 ```
 
 ## Arguments
@@ -17,6 +21,11 @@ build_user_message_json(prompt, session_id = "default")
 - session_id:
 
   Character(1). Session identifier (default `"default"`).
+
+- verbatim_prompts:
+
+  Logical. Mark the message `client_composed` so the CLI delivers it as
+  written (Claude Code \>= 2.1.248).
 
 ## Value
 

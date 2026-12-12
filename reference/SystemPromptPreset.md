@@ -5,7 +5,11 @@ Create a SystemPromptPreset
 ## Usage
 
 ``` r
-SystemPromptPreset(exclude_dynamic_sections = NULL, append = NULL)
+SystemPromptPreset(
+  exclude_dynamic_sections = NULL,
+  append = NULL,
+  snapshot = NULL
+)
 ```
 
 ## Arguments
@@ -17,6 +21,11 @@ SystemPromptPreset(exclude_dynamic_sections = NULL, append = NULL)
 - append:
 
   Character or NULL. Additional instructions to append.
+
+- snapshot:
+
+  Logical or NULL. When `TRUE`, the session keeps the system prompt
+  recorded on its first request (better prompt caching).
 
 ## Value
 

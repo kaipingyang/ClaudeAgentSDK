@@ -91,6 +91,8 @@ and the client.
   : Create a TaskUpdatedMessage
 - [`HookEventMessage()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/HookEventMessage.md)
   : Create a HookEventMessage
+- [`ConversationResetMessage()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/ConversationResetMessage.md)
+  : Create a ConversationResetMessage
 - [`DeferredToolUse()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/DeferredToolUse.md)
   : Create a DeferredToolUse
 
@@ -249,6 +251,8 @@ Typed error objects raised by the SDK.
   : Raise CLIConnectionError
 - [`claude_process_error()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/claude_process_error.md)
   : Raise ProcessError
+- [`result_error()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/result_error.md)
+  : Build a ResultError condition from a terminal error ResultMessage
 - [`claude_json_decode_error()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/claude_json_decode_error.md)
   : Raise CLIJSONDecodeError
 - [`claude_message_parse_error()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/claude_message_parse_error.md)

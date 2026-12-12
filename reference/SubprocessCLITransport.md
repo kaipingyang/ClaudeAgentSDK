@@ -23,6 +23,8 @@ interrupt).
 
 - [`SubprocessCLITransport$connect()`](#method-SubprocessCLITransport-connect)
 
+- [`SubprocessCLITransport$connect_async()`](#method-SubprocessCLITransport-connect_async)
+
 - [`SubprocessCLITransport$disconnect()`](#method-SubprocessCLITransport-disconnect)
 
 - [`SubprocessCLITransport$send()`](#method-SubprocessCLITransport-send)
@@ -75,6 +77,40 @@ handshake.
 #### Usage
 
     SubprocessCLITransport$connect()
+
+------------------------------------------------------------------------
+
+### `SubprocessCLITransport$connect_async()`
+
+Initialize without blocking the R event loop. This owns stdout only
+until initialization settles; normal message polling starts afterward.
+
+#### Usage
+
+    SubprocessCLITransport$connect_async(
+      on_fulfilled,
+      on_rejected,
+      timeout_ms = NULL
+    )
+
+#### Arguments
+
+- `on_fulfilled`:
+
+  Function called with this transport after initialization.
+
+- `on_rejected`:
+
+  Function called with an error on failure or cancellation.
+
+- `timeout_ms`:
+
+  Positive deadline in milliseconds. NULL uses
+  CLAUDE_CODE_STREAM_CLOSE_TIMEOUT, with the existing 60-second minimum.
+
+#### Returns
+
+A cancellation function; FALSE after the request has settled.
 
 ------------------------------------------------------------------------
 

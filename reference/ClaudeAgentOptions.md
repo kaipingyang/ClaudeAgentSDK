@@ -48,7 +48,11 @@ ClaudeAgentOptions(
   task_budget = NULL,
   strict_mcp_config = FALSE,
   skills = NULL,
-  include_hook_events = FALSE
+  include_hook_events = FALSE,
+  verbatim_prompts = FALSE,
+  forward_subagent_text = FALSE,
+  resume_session_at = NULL,
+  resume_drops_turn = NULL
 )
 ```
 
@@ -242,6 +246,28 @@ ClaudeAgentOptions(
   Logical. When `TRUE`, the CLI emits hook lifecycle events
   (`hook_started`/`hook_response`) into the message stream as
   `HookEventMessage` objects. Maps to `--include-hook-events`.
+
+- verbatim_prompts:
+
+  Logical. When `TRUE`, user messages are delivered exactly as written:
+  no `@path` expansion and no slash-command dispatch. Requires Claude
+  Code \>= 2.1.248; older CLIs ignore it (a warning is issued at
+  connect), so do not rely on it for untrusted text with an older CLI.
+
+- forward_subagent_text:
+
+  Logical. When `TRUE`, the CLI forwards subagent text and thinking
+  blocks as messages in the stream.
+
+- resume_session_at:
+
+  Character or NULL. With `resume`, fork the session at this earlier
+  transcript entry (`--resume-session-at`).
+
+- resume_drops_turn:
+
+  Character or NULL. With `resume_session_at`, validate that only
+  entries of this turn are dropped (`--resume-drops-turn`).
 
 ## Value
 

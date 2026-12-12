@@ -6,7 +6,7 @@ Mirrors Python's `HookMatcher` dataclass in `types.py`.
 ## Usage
 
 ``` r
-HookMatcher(matcher = NULL, hooks = list(), timeout = NULL)
+HookMatcher(matcher = NULL, hooks = list(), timeout = NULL, on_failure = NULL)
 ```
 
 ## Arguments
@@ -24,6 +24,12 @@ HookMatcher(matcher = NULL, hooks = list(), timeout = NULL)
 - timeout:
 
   Integer or NULL. Timeout in milliseconds for each hook call.
+
+- on_failure:
+
+  `"block"`, `"continue"` or NULL. With `"block"` the action is blocked
+  when a callback errors or returns NULL; the CLI must support it
+  (checked at connect). NULL/`"continue"` treats failure as no decision.
 
 ## Value
 

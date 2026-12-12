@@ -291,7 +291,7 @@ pending_id <- reactiveVal(NULL)
 
 do_stream <- coro::async(function(client, pending_id, session) {
   repeat {
-    msgs <- tryCatch(client$poll_messages(), error = function(e) list())
+    msgs <- client$poll_messages()
     if (length(msgs) == 0L) {
       await(promises::promise(function(resolve, reject) {
         later::later(function() resolve(TRUE), 0.05)
@@ -643,6 +643,65 @@ for a complete example.
 
 ## Advanced: Async / Shiny Integration
 
+### Nonblocking connection initialization
+
+`connect()` is synchronous. In a multi-session Shiny app, use
+`connect_async()` so a slow CLI initialization does not pause unrelated
+streams or input events:
+
+``` r
+
+cancel_connect <- client$connect_async(
+  on_fulfilled = function(connected) {
+    connected$send("Explain R in one sentence")
+    # Start the application's single message consumer here.
+  },
+  on_rejected = function(error) message(conditionMessage(error))
+)
+```
+
+The return value cancels this initialization only; cancellation rejects
+with `claude_connection_cancelled` and sends no prompt. Do not send or
+poll until `on_fulfilled`. The handshake owns one nonblocking timer and
+preserves messages on both sides of its ACK before handing stdout to the
+normal consumer. `timeout_ms = NULL` keeps the
+`CLAUDE_CODE_STREAM_CLOSE_TIMEOUT` setting and 60-second minimum; an
+explicit positive millisecond deadline overrides it.
+
+### Long-lived clients and acknowledged task stop
+
+`client$is_alive()` checks the existing transport without connecting or
+reading stdout. It is a liveness signal, not a response deadline:
+healthy tools and approvals may remain quiet for a long time.
+`poll_messages()` consumes available final frames even after process
+exit, then raises `claude_error_cli_connection` once a dead connection
+has no remaining messages. Do not turn that error into
+[`list()`](https://rdrr.io/r/base/list.html) or check liveness before
+draining the tail.
+
+`stop_task_async()` uses the same correlated control dispatcher as the
+other async controls, in promise or callback mode:
+
+``` r
+
+client$stop_task_async(
+  task_id,
+  timeout_ms = 5000L,
+  on_fulfilled = function(value) message("Stop requested; waiting for task status."),
+  on_rejected = function(error) message("Stop failed: ", conditionMessage(error))
+)
+```
+
+Keep the existing single message owner polling while a control request
+is pending, including while waiting for a human approval; do not create
+a competing stdout reader. The acknowledgement does not prove the task
+stopped. Wait for its terminal Task event, and allow retry or report an
+unknown outcome when confirmation is unavailable. The older
+`stop_task()` remains fire-and-forget for compatibility. After a global
+interrupt, drain the current Result before starting another turn; if a
+bounded drain cannot confirm that boundary, disconnect rather than
+reusing the uncertain queue or replaying tools.
+
 ### Recommended: `coro::async` + `poll_messages()`
 
 The recommended Shiny pattern uses
@@ -675,7 +734,7 @@ do_stream <- coro::async(function(client, interrupt_flag, session) {
       tryCatch(client$interrupt(), error = function(e) NULL)
     }
 
-    msgs <- tryCatch(client$poll_messages(), error = function(e) list())
+    msgs <- client$poll_messages()
     if (length(msgs) == 0L) {
       await(promises::promise(function(resolve, reject) {
         later::later(function() resolve(TRUE), 0.05)
@@ -771,11 +830,19 @@ p <- client$receive_response_async(on_message = function(msg) {
 
 # Drive the event loop (non-Shiny context)
 result <- NULL
-then(p, onFulfilled = function(val) result <<- val)
-while (is.null(result)) later::run_now(timeoutSecs = 0.1)
-
-cat("\nCost: $", result$total_cost_usd, "\n")
+failure <- NULL
+settled <- FALSE
+then(p, onFulfilled = function(value) {
+  result <<- value
+  settled <<- TRUE
+}, onRejected = function(error) {
+  failure <<- error
+  settled <<- TRUE
+})
+while (!settled) later::run_now(timeoutSecs = 0.1)
 client$disconnect()
+if (!is.null(failure)) stop(failure)
+cat("\nCost: $", result$total_cost_usd, "\n")
 ```
 
 See
@@ -923,6 +990,8 @@ and the client.
   : Create a TaskUpdatedMessage
 - [`HookEventMessage()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/HookEventMessage.md)
   : Create a HookEventMessage
+- [`ConversationResetMessage()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/ConversationResetMessage.md)
+  : Create a ConversationResetMessage
 - [`DeferredToolUse()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/DeferredToolUse.md)
   : Create a DeferredToolUse
 
@@ -1081,6 +1150,8 @@ Typed error objects raised by the SDK.
   : Raise CLIConnectionError
 - [`claude_process_error()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/claude_process_error.md)
   : Raise ProcessError
+- [`result_error()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/result_error.md)
+  : Build a ResultError condition from a terminal error ResultMessage
 - [`claude_json_decode_error()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/claude_json_decode_error.md)
   : Raise CLIJSONDecodeError
 - [`claude_message_parse_error()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/claude_message_parse_error.md)

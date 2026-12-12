@@ -1,5 +1,99 @@
 # Changelog
 
+## ClaudeAgentSDK 0.2.5.9002
+
+Parity follow-up against the official Python `claude-agent-sdk` v0.2.110
+-\> v0.2.184.
+
+#### Security
+
+- `--resume`, `--session-id`, `--resume-session-at` and
+  `--resume-drops-turn` are passed as single `--flag=value` argv tokens,
+  and dash-leading `extra_args` values use `--flag=value`, so a value
+  starting with `-` can never be parsed as a separate CLI flag (Python
+  v0.2.121/v0.2.124).
+- Skill names in `skills` are validated before being formatted into
+  `--allowedTools` (parentheses, commas, control characters, BOM, `*`,
+  `:*`/`*` suffixes, leading `/`, surrounding whitespace, consecutive or
+  trailing backslashes are rejected) (Python v0.2.129).
+- A warning is raised when `can_use_tool` is combined with
+  `allowed_tools` or `permission_mode = "bypassPermissions"`, which
+  would stop the callback firing (Python v0.2.111).
+
+#### New features
+
+- `ResultMessage$terminal_reason` and `origin` on
+  `UserMessage`/`ResultMessage` (Python v0.2.126/v0.2.137).
+- `ConversationResetMessage` for the CLI’s `conversation_reset` frame,
+  e.g. after `/clear` (Python v0.2.137).
+- [`result_error()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/result_error.md)
+  builds a structured `claude_result_error` condition from an error
+  `ResultMessage` (Python v0.2.140).
+- `ClaudeAgentOptions(verbatim_prompts = TRUE)` delivers user text as
+  written, with no `@path` expansion or slash-command dispatch (Python
+  v0.2.158).
+- `ClaudeAgentOptions(forward_subagent_text = TRUE)` and
+  `SystemPromptPreset(snapshot = TRUE)` are sent in the initialize
+  request (Python v0.2.140/v0.2.153).
+- `ClaudeAgentOptions(resume_session_at =, resume_drops_turn =)` (Python
+  v0.2.137).
+- `HookMatcher(on_failure = "block" | "continue")`, sent as `onFailure`
+  (Python v0.2.177).
+
+#### Bug fixes
+
+- [`get_session_messages()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/get_session_messages.md)
+  keeps every tool call and result of turns that ran tools in parallel;
+  the parentUuid walk previously kept only one branch (Python v0.2.170).
+
+## ClaudeAgentSDK 0.2.5.9001
+
+- Add callback-based `ClaudeSDKClient$connect_async()` and transport
+  initialization with one nonblocking poll timer. The returned
+  cancellation function settles once and reclaims its initializing
+  process; sending or polling before completion is rejected. The
+  synchronous `connect()` API remains available.
+- Preserve frames before and after an initialization ACK, including when
+  they arrive in the same stdout read. Failed handshakes, process death,
+  and deadlines reject explicitly; the default deadline still honors
+  `CLAUDE_CODE_STREAM_CLOSE_TIMEOUT` with a 60-second minimum.
+
+## ClaudeAgentSDK 0.2.5.9000
+
+- Added `ClaudeSDKClient$is_alive()` for side-effect-free subprocess
+  liveness checks and `stop_task_async()` for correlated, nonblocking
+  stop acknowledgements. A stop acknowledgement is distinct from a
+  terminal task event.
+- Nonblocking and asynchronous receives preserve buffered final messages
+  after process exit. An empty `poll_messages()` on a dead connection
+  now raises an explicit connection error instead of looking like an
+  indefinitely idle peer.
+
+## ClaudeAgentSDK 0.2.5 (2026-09-07)
+
+Additive release for event-loop-safe control requests and more robust
+stream/session handling.
+
+#### New Features
+
+- **Nonblocking context usage and model controls.**
+  `get_context_usage_async()` and `set_model_async()` return a
+  [`promises::promise`](https://rstudio.github.io/promises/reference/promise.html)
+  by default or accept `on_fulfilled` / `on_rejected` callbacks.
+  Responses are correlated through the transport’s normal stdout
+  dispatcher, so Shiny integrations do not start a competing reader or
+  block the event loop.
+- **Callback-mode control dispatch.** `send_async_callback()` provides a
+  Promise-free path with correlated response delivery and bounded
+  timeout rejection, used by `shinyAssistantUI` for `/context` and
+  context-ring updates.
+
+#### Bug Fixes
+
+- Incremental stream decoding now preserves fragmented NDJSON records
+  across subprocess reads, and session/history parsing retains the
+  metadata needed for compacted-session reconstruction.
+
 ## ClaudeAgentSDK 0.2.4 (2026-08-26)
 
 Performance-focused bug-fix release (no API changes).

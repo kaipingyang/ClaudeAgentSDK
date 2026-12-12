@@ -22,7 +22,9 @@ ResultMessage(
   deferred_tool_use = NULL,
   errors = NULL,
   api_error_status = NULL,
-  uuid = NULL
+  uuid = NULL,
+  terminal_reason = NULL,
+  origin = NULL
 )
 ```
 
@@ -98,6 +100,16 @@ ResultMessage(
 - uuid:
 
   Character or NULL.
+
+- terminal_reason:
+
+  Character or NULL. Why the query loop ended (`"completed"`,
+  `"max_turns"`, `"aborted_streaming"`, `"aborted_tools"`, ...).
+
+- origin:
+
+  List or NULL. Why the turn started (see
+  [`UserMessage()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/UserMessage.md)).
 
 ## Value
 

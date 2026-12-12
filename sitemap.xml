@@ -18,6 +18,7 @@
 <url><loc>https://kaipingyang.github.io/ClaudeAgentSDK/reference/ClaudeSDKClient.html</loc></url>
 <url><loc>https://kaipingyang.github.io/ClaudeAgentSDK/reference/ContextUsageCategory.html</loc></url>
 <url><loc>https://kaipingyang.github.io/ClaudeAgentSDK/reference/ContextUsageResponse.html</loc></url>
+<url><loc>https://kaipingyang.github.io/ClaudeAgentSDK/reference/ConversationResetMessage.html</loc></url>
 <url><loc>https://kaipingyang.github.io/ClaudeAgentSDK/reference/DeferredToolUse.html</loc></url>
 <url><loc>https://kaipingyang.github.io/ClaudeAgentSDK/reference/ForkSessionResult.html</loc></url>
 <url><loc>https://kaipingyang.github.io/ClaudeAgentSDK/reference/HookEventMessage.html</loc></url>
@@ -113,6 +114,7 @@
 <url><loc>https://kaipingyang.github.io/ClaudeAgentSDK/reference/query.html</loc></url>
 <url><loc>https://kaipingyang.github.io/ClaudeAgentSDK/reference/r_mcp_server.html</loc></url>
 <url><loc>https://kaipingyang.github.io/ClaudeAgentSDK/reference/rename_session.html</loc></url>
+<url><loc>https://kaipingyang.github.io/ClaudeAgentSDK/reference/result_error.html</loc></url>
 <url><loc>https://kaipingyang.github.io/ClaudeAgentSDK/reference/sdk_mcp_tool.html</loc></url>
 <url><loc>https://kaipingyang.github.io/ClaudeAgentSDK/reference/session_mutations.html</loc></url>
 <url><loc>https://kaipingyang.github.io/ClaudeAgentSDK/reference/sessions.html</loc></url>

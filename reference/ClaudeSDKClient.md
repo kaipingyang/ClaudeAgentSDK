@@ -37,7 +37,11 @@ permission-mode changes, interrupts, and MCP server management.
 
 - [`ClaudeSDKClient$connect()`](#method-ClaudeSDKClient-connect)
 
+- [`ClaudeSDKClient$connect_async()`](#method-ClaudeSDKClient-connect_async)
+
 - [`ClaudeSDKClient$disconnect()`](#method-ClaudeSDKClient-disconnect)
+
+- [`ClaudeSDKClient$is_alive()`](#method-ClaudeSDKClient-is_alive)
 
 - [`ClaudeSDKClient$send()`](#method-ClaudeSDKClient-send)
 
@@ -66,6 +70,8 @@ permission-mode changes, interrupts, and MCP server management.
 - [`ClaudeSDKClient$rewind_files()`](#method-ClaudeSDKClient-rewind_files)
 
 - [`ClaudeSDKClient$stop_task()`](#method-ClaudeSDKClient-stop_task)
+
+- [`ClaudeSDKClient$stop_task_async()`](#method-ClaudeSDKClient-stop_task_async)
 
 - [`ClaudeSDKClient$get_mcp_status()`](#method-ClaudeSDKClient-get_mcp_status)
 
@@ -124,6 +130,36 @@ Connect to Claude Code.
 
 ------------------------------------------------------------------------
 
+### `ClaudeSDKClient$connect_async()`
+
+Connect without blocking the R event loop. Do not poll or send until
+on_fulfilled is called. Cancellation never sends a user prompt.
+
+#### Usage
+
+    ClaudeSDKClient$connect_async(on_fulfilled, on_rejected, timeout_ms = NULL)
+
+#### Arguments
+
+- `on_fulfilled`:
+
+  Function called with this client after initialization.
+
+- `on_rejected`:
+
+  Function called on connection failure or cancellation.
+
+- `timeout_ms`:
+
+  Positive deadline in milliseconds. NULL preserves the transport's
+  environment-controlled initialization timeout.
+
+#### Returns
+
+A cancellation function, returning FALSE after settlement.
+
+------------------------------------------------------------------------
+
 ### `ClaudeSDKClient$disconnect()`
 
 Disconnect from Claude Code and clean up.
@@ -131,6 +167,21 @@ Disconnect from Claude Code and clean up.
 #### Usage
 
     ClaudeSDKClient$disconnect()
+
+------------------------------------------------------------------------
+
+### `ClaudeSDKClient$is_alive()`
+
+Return whether the connected Claude Code subprocess is alive. This does
+not read messages, send a request, or create a connection.
+
+#### Usage
+
+    ClaudeSDKClient$is_alive()
+
+#### Returns
+
+A single logical value.
 
 ------------------------------------------------------------------------
 
@@ -183,13 +234,16 @@ right now (may be empty). Designed for Shiny `observe()` +
 [`later::later()`](https://later.r-lib.org/reference/later.html)-based
 approaches starve input processing.
 
+Buffered final messages are returned before a terminated connection
+raises a `claude_error_cli_connection` on an empty poll.
+
 #### Usage
 
     ClaudeSDKClient$poll_messages()
 
 #### Returns
 
-List of typed message objects (may be empty).
+List of typed message objects (may be empty while connected).
 
 ------------------------------------------------------------------------
 
@@ -447,6 +501,47 @@ Stop a running task by ID.
 - `task_id`:
 
   Character. Task ID from a `TaskNotificationMessage`.
+
+------------------------------------------------------------------------
+
+### `ClaudeSDKClient$stop_task_async()`
+
+Request a task stop and await its correlated acknowledgement without a
+second stdout reader. Acknowledgement is not task completion; keep
+consuming task events until a terminal status arrives.
+
+#### Usage
+
+    ClaudeSDKClient$stop_task_async(
+      task_id,
+      timeout_ms = 5000L,
+      on_fulfilled = NULL,
+      on_rejected = NULL
+    )
+
+#### Arguments
+
+- `task_id`:
+
+  Character. Task identifier.
+
+- `timeout_ms`:
+
+  Numeric. Milliseconds before acknowledgement rejection.
+
+- `on_fulfilled`:
+
+  Optional callback for no-Promise mode.
+
+- `on_rejected`:
+
+  Optional callback for no-Promise mode.
+
+#### Returns
+
+A
+[`promises::promise`](https://rstudio.github.io/promises/reference/promise.html),
+or the request id in callback mode.
 
 ------------------------------------------------------------------------
 
