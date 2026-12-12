@@ -93,6 +93,15 @@
 #'   this earlier transcript entry (`--resume-session-at`).
 #' @param resume_drops_turn Character or NULL. With `resume_session_at`, validate
 #'   that only entries of this turn are dropped (`--resume-drops-turn`).
+#' @param ask_when_auto_mode_cannot_check Logical. Where auto mode's safety
+#'   check is not available (for example behind a gateway that drops it), the
+#'   CLI refuses the calls that need it. When `TRUE`, it asks the permission
+#'   callback (`can_use_tool`, or a `PermissionRequestMessage` when there is no
+#'   callback) instead, with `auto_mode_unchecked = TRUE` in the context. Turn
+#'   this on only if a person answers: a callback that allows everything would
+#'   run those calls with no check. Calls stay refused when the check fails or
+#'   times out, and under auto mode deny rules. Requires Claude Code >= 2.1.339;
+#'   older versions ignore it and keep refusing the calls.
 #'
 #' @return Object of class `ClaudeAgentOptions`.
 #' @examples
@@ -159,7 +168,8 @@ ClaudeAgentOptions <- function(
     verbatim_prompts          = FALSE,
     forward_subagent_text     = FALSE,
     resume_session_at         = NULL,
-    resume_drops_turn         = NULL
+    resume_drops_turn         = NULL,
+    ask_when_auto_mode_cannot_check = FALSE
 ) {
   structure(
     list(
@@ -207,7 +217,8 @@ ClaudeAgentOptions <- function(
       verbatim_prompts          = isTRUE(verbatim_prompts),
       forward_subagent_text     = isTRUE(forward_subagent_text),
       resume_session_at         = resume_session_at,
-      resume_drops_turn         = resume_drops_turn
+      resume_drops_turn         = resume_drops_turn,
+      ask_when_auto_mode_cannot_check = isTRUE(ask_when_auto_mode_cannot_check)
     ),
     class = "ClaudeAgentOptions"
   )

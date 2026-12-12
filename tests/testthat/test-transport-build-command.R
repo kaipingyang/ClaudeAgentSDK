@@ -12,19 +12,34 @@ build_args <- function(opts) {
   t$.__enclos_env__$private$build_command()
 }
 
-# Helper: get the value that follows a flag in an args vector
-flag_value <- function(args, flag) {
-  idx <- which(args == flag)
-  if (length(idx) == 0L) return(NULL)
-  # Return the value immediately after the LAST occurrence of the flag
-  args[idx[length(idx)] + 1L]
+# Option values go out as one `--flag=value` argument (Python SDK #1501);
+# fixed values such as `--output-format stream-json` stay two arguments.
+# These helpers accept both forms.
+
+# Helper: TRUE when a flag is present, bare or as `--flag=value`
+has_flag <- function(args, flag) {
+  any(args == flag | startsWith(args, paste0(flag, "=")))
 }
 
-# Helper: collect ALL values that follow repeated flags (e.g., --add-dir)
+# Helper: collect ALL values of a repeated flag (e.g., --add-dir)
 flag_values <- function(args, flag) {
-  idx <- which(args == flag)
-  if (length(idx) == 0L) return(character(0))
-  args[idx + 1L]
+  out <- character(0)
+  eq <- paste0(flag, "=")
+  for (i in seq_along(args)) {
+    if (startsWith(args[[i]], eq)) {
+      out <- c(out, substring(args[[i]], nchar(eq) + 1L))
+    } else if (identical(args[[i]], flag) && i < length(args)) {
+      out <- c(out, args[[i + 1L]])
+    }
+  }
+  out
+}
+
+# Helper: the value of the LAST occurrence of a flag, or NULL
+flag_value <- function(args, flag) {
+  vals <- flag_values(args, flag)
+  if (!length(vals)) return(NULL)
+  vals[[length(vals)]]
 }
 
 # ===========================================================================
@@ -32,8 +47,8 @@ flag_values <- function(args, flag) {
 # ===========================================================================
 test_that("basic args always include output-format, verbose, input-format", {
   args <- build_args(ClaudeAgentOptions())
-  expect_true("--output-format"  %in% args)
-  expect_true("--verbose"        %in% args)
+  expect_true(has_flag(args, "--output-format"))
+  expect_true(has_flag(args, "--verbose"))
 
   expect_equal(flag_value(args, "--output-format"), "stream-json")
   expect_equal(flag_value(args, "--input-format"),  "stream-json")
@@ -50,31 +65,31 @@ test_that("basic args always include output-format, verbose, input-format", {
 test_that("system_prompt string is passed with --system-prompt", {
 
   args <- build_args(ClaudeAgentOptions(system_prompt = "You are a bot"))
-  expect_true("--system-prompt" %in% args)
+  expect_true(has_flag(args, "--system-prompt"))
   expect_equal(flag_value(args, "--system-prompt"), "You are a bot")
 })
 
 test_that("system_prompt = NULL passes --system-prompt with empty string", {
   args <- build_args(ClaudeAgentOptions(system_prompt = NULL))
-  expect_true("--system-prompt" %in% args)
+  expect_true(has_flag(args, "--system-prompt"))
   expect_equal(flag_value(args, "--system-prompt"), "")
 })
 
 test_that("system_prompt file type passes --system-prompt-file", {
   sp <- list(type = "file", path = "/tmp/sp.txt")
   args <- build_args(ClaudeAgentOptions(system_prompt = sp))
-  expect_true("--system-prompt-file" %in% args)
+  expect_true(has_flag(args, "--system-prompt-file"))
   expect_equal(flag_value(args, "--system-prompt-file"), "/tmp/sp.txt")
   # Should NOT have --system-prompt
-  expect_false("--system-prompt" %in% args)
+  expect_false(has_flag(args, "--system-prompt"))
 })
 
 test_that("system_prompt preset with append passes --append-system-prompt", {
   sp <- list(type = "preset", append = "extra")
   args <- build_args(ClaudeAgentOptions(system_prompt = sp))
-  expect_true("--append-system-prompt" %in% args)
+  expect_true(has_flag(args, "--append-system-prompt"))
   expect_equal(flag_value(args, "--append-system-prompt"), "extra")
-  expect_false("--system-prompt" %in% args)
+  expect_false(has_flag(args, "--system-prompt"))
 })
 
 # ===========================================================================
@@ -82,24 +97,24 @@ test_that("system_prompt preset with append passes --append-system-prompt", {
 # ===========================================================================
 test_that("tools character vector is comma-joined", {
   args <- build_args(ClaudeAgentOptions(tools = c("Read", "Write")))
-  expect_true("--tools" %in% args)
+  expect_true(has_flag(args, "--tools"))
   expect_equal(flag_value(args, "--tools"), "Read,Write")
 })
 
 test_that("tools = character(0) passes --tools with empty string", {
   args <- build_args(ClaudeAgentOptions(tools = character(0)))
-  expect_true("--tools" %in% args)
+  expect_true(has_flag(args, "--tools"))
   expect_equal(flag_value(args, "--tools"), "")
 })
 
 test_that("tools = NULL omits --tools flag entirely", {
   args <- build_args(ClaudeAgentOptions(tools = NULL))
-  expect_false("--tools" %in% args)
+  expect_false(has_flag(args, "--tools"))
 })
 
 test_that("tools as list passes --tools default", {
   args <- build_args(ClaudeAgentOptions(tools = list(type = "preset")))
-  expect_true("--tools" %in% args)
+  expect_true(has_flag(args, "--tools"))
   expect_equal(flag_value(args, "--tools"), "default")
 })
 
@@ -108,7 +123,7 @@ test_that("tools as list passes --tools default", {
 # ===========================================================================
 test_that("allowed_tools produces --allowedTools", {
   args <- build_args(ClaudeAgentOptions(allowed_tools = c("Read")))
-  expect_true("--allowedTools" %in% args)
+  expect_true(has_flag(args, "--allowedTools"))
   expect_equal(flag_value(args, "--allowedTools"), "Read")
 })
 
@@ -119,12 +134,12 @@ test_that("allowed_tools with multiple values are comma-joined", {
 
 test_that("allowed_tools = character(0) omits --allowedTools", {
   args <- build_args(ClaudeAgentOptions(allowed_tools = character(0)))
-  expect_false("--allowedTools" %in% args)
+  expect_false(has_flag(args, "--allowedTools"))
 })
 
 test_that("disallowed_tools produces --disallowedTools", {
   args <- build_args(ClaudeAgentOptions(disallowed_tools = c("Bash")))
-  expect_true("--disallowedTools" %in% args)
+  expect_true(has_flag(args, "--disallowedTools"))
   expect_equal(flag_value(args, "--disallowedTools"), "Bash")
 })
 
@@ -133,18 +148,18 @@ test_that("disallowed_tools produces --disallowedTools", {
 # ===========================================================================
 test_that("max_turns produces --max-turns with string value", {
   args <- build_args(ClaudeAgentOptions(max_turns = 5L))
-  expect_true("--max-turns" %in% args)
+  expect_true(has_flag(args, "--max-turns"))
   expect_equal(flag_value(args, "--max-turns"), "5")
 })
 
 test_that("max_turns = NULL omits --max-turns", {
   args <- build_args(ClaudeAgentOptions(max_turns = NULL))
-  expect_false("--max-turns" %in% args)
+  expect_false(has_flag(args, "--max-turns"))
 })
 
 test_that("max_budget_usd produces --max-budget-usd", {
   args <- build_args(ClaudeAgentOptions(max_budget_usd = 1.5))
-  expect_true("--max-budget-usd" %in% args)
+  expect_true(has_flag(args, "--max-budget-usd"))
   expect_equal(flag_value(args, "--max-budget-usd"), "1.5")
 })
 
@@ -153,13 +168,13 @@ test_that("max_budget_usd produces --max-budget-usd", {
 # ===========================================================================
 test_that("model produces --model", {
   args <- build_args(ClaudeAgentOptions(model = "claude-sonnet-4-6"))
-  expect_true("--model" %in% args)
+  expect_true(has_flag(args, "--model"))
   expect_equal(flag_value(args, "--model"), "claude-sonnet-4-6")
 })
 
 test_that("fallback_model produces --fallback-model", {
   args <- build_args(ClaudeAgentOptions(fallback_model = "claude-haiku-4-5-20251001"))
-  expect_true("--fallback-model" %in% args)
+  expect_true(has_flag(args, "--fallback-model"))
   expect_equal(flag_value(args, "--fallback-model"), "claude-haiku-4-5-20251001")
 })
 
@@ -168,13 +183,13 @@ test_that("fallback_model produces --fallback-model", {
 # ===========================================================================
 test_that("betas are comma-joined and passed with --betas", {
   args <- build_args(ClaudeAgentOptions(betas = c("beta1", "beta2")))
-  expect_true("--betas" %in% args)
+  expect_true(has_flag(args, "--betas"))
   expect_equal(flag_value(args, "--betas"), "beta1,beta2")
 })
 
 test_that("betas = character(0) omits --betas", {
   args <- build_args(ClaudeAgentOptions(betas = character(0)))
-  expect_false("--betas" %in% args)
+  expect_false(has_flag(args, "--betas"))
 })
 
 # ===========================================================================
@@ -182,7 +197,7 @@ test_that("betas = character(0) omits --betas", {
 # ===========================================================================
 test_that("permission_mode produces --permission-mode", {
   args <- build_args(ClaudeAgentOptions(permission_mode = "bypassPermissions"))
-  expect_true("--permission-mode" %in% args)
+  expect_true(has_flag(args, "--permission-mode"))
   expect_equal(flag_value(args, "--permission-mode"), "bypassPermissions")
 })
 
@@ -191,12 +206,12 @@ test_that("permission_mode produces --permission-mode", {
 # ===========================================================================
 test_that("continue_conversation = TRUE produces --continue (no value)", {
   args <- build_args(ClaudeAgentOptions(continue_conversation = TRUE))
-  expect_true("--continue" %in% args)
+  expect_true(has_flag(args, "--continue"))
 })
 
 test_that("continue_conversation = FALSE omits --continue", {
   args <- build_args(ClaudeAgentOptions(continue_conversation = FALSE))
-  expect_false("--continue" %in% args)
+  expect_false(has_flag(args, "--continue"))
 })
 
 # ===========================================================================
@@ -220,7 +235,7 @@ test_that("session_id produces --session-id", {
 # ===========================================================================
 test_that("thinking adaptive produces --thinking adaptive", {
   args <- build_args(ClaudeAgentOptions(thinking = list(type = "adaptive")))
-  expect_true("--thinking" %in% args)
+  expect_true(has_flag(args, "--thinking"))
   expect_equal(flag_value(args, "--thinking"), "adaptive")
 })
 
@@ -228,21 +243,21 @@ test_that("thinking enabled produces --max-thinking-tokens", {
   args <- build_args(ClaudeAgentOptions(
     thinking = list(type = "enabled", budget_tokens = 10000)
   ))
-  expect_true("--max-thinking-tokens" %in% args)
+  expect_true(has_flag(args, "--max-thinking-tokens"))
   expect_equal(flag_value(args, "--max-thinking-tokens"), "10000")
   # Should NOT emit --thinking flag
-  expect_false("--thinking" %in% args)
+  expect_false(has_flag(args, "--thinking"))
 })
 
 test_that("thinking disabled produces --thinking disabled", {
   args <- build_args(ClaudeAgentOptions(thinking = list(type = "disabled")))
-  expect_true("--thinking" %in% args)
+  expect_true(has_flag(args, "--thinking"))
   expect_equal(flag_value(args, "--thinking"), "disabled")
 })
 
 test_that("max_thinking_tokens without thinking param produces --max-thinking-tokens", {
   args <- build_args(ClaudeAgentOptions(max_thinking_tokens = 5000))
-  expect_true("--max-thinking-tokens" %in% args)
+  expect_true(has_flag(args, "--max-thinking-tokens"))
   expect_equal(flag_value(args, "--max-thinking-tokens"), "5000")
 })
 
@@ -252,9 +267,9 @@ test_that("thinking param takes precedence over max_thinking_tokens", {
     max_thinking_tokens = 5000
   ))
   # thinking wins: --thinking adaptive, NOT --max-thinking-tokens
-  expect_true("--thinking" %in% args)
+  expect_true(has_flag(args, "--thinking"))
   expect_equal(flag_value(args, "--thinking"), "adaptive")
-  expect_false("--max-thinking-tokens" %in% args)
+  expect_false(has_flag(args, "--max-thinking-tokens"))
 })
 
 # ===========================================================================
@@ -262,7 +277,7 @@ test_that("thinking param takes precedence over max_thinking_tokens", {
 # ===========================================================================
 test_that("effort produces --effort", {
   args <- build_args(ClaudeAgentOptions(effort = "high"))
-  expect_true("--effort" %in% args)
+  expect_true(has_flag(args, "--effort"))
   expect_equal(flag_value(args, "--effort"), "high")
 })
 
@@ -277,7 +292,7 @@ test_that("add_dirs produces repeated --add-dir flags", {
 
 test_that("add_dirs = list() omits --add-dir", {
   args <- build_args(ClaudeAgentOptions(add_dirs = list()))
-  expect_false("--add-dir" %in% args)
+  expect_false(has_flag(args, "--add-dir"))
 })
 
 # ===========================================================================
@@ -285,12 +300,12 @@ test_that("add_dirs = list() omits --add-dir", {
 # ===========================================================================
 test_that("include_partial_messages = TRUE produces --include-partial-messages", {
   args <- build_args(ClaudeAgentOptions(include_partial_messages = TRUE))
-  expect_true("--include-partial-messages" %in% args)
+  expect_true(has_flag(args, "--include-partial-messages"))
 })
 
 test_that("include_partial_messages = FALSE omits the flag", {
   args <- build_args(ClaudeAgentOptions(include_partial_messages = FALSE))
-  expect_false("--include-partial-messages" %in% args)
+  expect_false(has_flag(args, "--include-partial-messages"))
 })
 
 # ===========================================================================
@@ -298,12 +313,12 @@ test_that("include_partial_messages = FALSE omits the flag", {
 # ===========================================================================
 test_that("fork_session = TRUE produces --fork-session", {
   args <- build_args(ClaudeAgentOptions(fork_session = TRUE))
-  expect_true("--fork-session" %in% args)
+  expect_true(has_flag(args, "--fork-session"))
 })
 
 test_that("fork_session = FALSE omits --fork-session", {
   args <- build_args(ClaudeAgentOptions(fork_session = FALSE))
-  expect_false("--fork-session" %in% args)
+  expect_false(has_flag(args, "--fork-session"))
 })
 
 # ===========================================================================
@@ -311,13 +326,13 @@ test_that("fork_session = FALSE omits --fork-session", {
 # ===========================================================================
 test_that("setting_sources are comma-joined with --setting-sources", {
   args <- build_args(ClaudeAgentOptions(setting_sources = c("user", "project")))
-  expect_true("--setting-sources" %in% args)
+  expect_true(has_flag(args, "--setting-sources"))
   expect_equal(flag_value(args, "--setting-sources"), "user,project")
 })
 
 test_that("setting_sources = NULL omits --setting-sources", {
   args <- build_args(ClaudeAgentOptions(setting_sources = NULL))
-  expect_false("--setting-sources" %in% args)
+  expect_false(has_flag(args, "--setting-sources"))
 })
 
 # ===========================================================================
@@ -328,7 +343,7 @@ test_that("output_format json_schema produces --json-schema with JSON", {
   args <- build_args(ClaudeAgentOptions(
     output_format = list(type = "json_schema", schema = schema)
   ))
-  expect_true("--json-schema" %in% args)
+  expect_true(has_flag(args, "--json-schema"))
   json_val <- flag_value(args, "--json-schema")
   parsed <- jsonlite::fromJSON(json_val, simplifyVector = FALSE)
   expect_equal(parsed$type, "object")
@@ -337,7 +352,7 @@ test_that("output_format json_schema produces --json-schema with JSON", {
 
 test_that("output_format = NULL omits --json-schema", {
   args <- build_args(ClaudeAgentOptions(output_format = NULL))
-  expect_false("--json-schema" %in% args)
+  expect_false(has_flag(args, "--json-schema"))
 })
 
 # ===========================================================================
@@ -345,13 +360,13 @@ test_that("output_format = NULL omits --json-schema", {
 # ===========================================================================
 test_that("task_budget produces --task-budget with total value", {
   args <- build_args(ClaudeAgentOptions(task_budget = list(total = 10)))
-  expect_true("--task-budget" %in% args)
+  expect_true(has_flag(args, "--task-budget"))
   expect_equal(flag_value(args, "--task-budget"), "10")
 })
 
 test_that("task_budget = NULL omits --task-budget", {
   args <- build_args(ClaudeAgentOptions(task_budget = NULL))
-  expect_false("--task-budget" %in% args)
+  expect_false(has_flag(args, "--task-budget"))
 })
 
 # ===========================================================================
@@ -377,7 +392,7 @@ test_that("extra_args boolean flag (NULL value) produces bare flag", {
   args <- build_args(ClaudeAgentOptions(
     extra_args = list("debug-to-stderr" = NULL)
   ))
-  expect_true("--debug-to-stderr" %in% args)
+  expect_true(has_flag(args, "--debug-to-stderr"))
   # The flag should NOT be followed by a value that belongs to it.
   idx <- which(args == "--debug-to-stderr")
   # Either it is the last arg before --input-format, or the next arg is another flag
@@ -391,7 +406,7 @@ test_that("extra_args with value produces flag and value pair", {
   args <- build_args(ClaudeAgentOptions(
     extra_args = list("custom-flag" = "val")
   ))
-  expect_true("--custom-flag" %in% args)
+  expect_true(has_flag(args, "--custom-flag"))
   expect_equal(flag_value(args, "--custom-flag"), "val")
 })
 
@@ -399,7 +414,7 @@ test_that("extra_args with -- prefix are not double-prefixed", {
   args <- build_args(ClaudeAgentOptions(
     extra_args = list("--already-prefixed" = "x")
   ))
-  expect_true("--already-prefixed" %in% args)
+  expect_true(has_flag(args, "--already-prefixed"))
   expect_false("----already-prefixed" %in% args)
   expect_equal(flag_value(args, "--already-prefixed"), "x")
 })

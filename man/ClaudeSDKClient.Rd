@@ -397,7 +397,8 @@ client$approve_tool(rid, updated_permissions = list(
     \describe{
       \item{\code{request_id}}{Character. The \code{request_id} from the
 \code{PermissionRequestMessage}.}
-      \item{\code{message}}{Character. Reason for denial (default \code{"Denied by user"}).}
+      \item{\code{message}}{Character. Reason for denial (default \code{"Denied by user"}).
+A blank message is replaced by a sentence naming the tool.}
       \item{\code{interrupt}}{Logical. If \code{TRUE}, ask the CLI to interrupt the
 running task entirely after denying (default \code{FALSE}).}
     }

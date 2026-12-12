@@ -49,7 +49,8 @@ ClaudeAgentOptions(
   verbatim_prompts = FALSE,
   forward_subagent_text = FALSE,
   resume_session_at = NULL,
-  resume_drops_turn = NULL
+  resume_drops_turn = NULL,
+  ask_when_auto_mode_cannot_check = FALSE
 )
 }
 \arguments{
@@ -185,6 +186,16 @@ this earlier transcript entry (\code{--resume-session-at}).}
 
 \item{resume_drops_turn}{Character or NULL. With \code{resume_session_at}, validate
 that only entries of this turn are dropped (\code{--resume-drops-turn}).}
+
+\item{ask_when_auto_mode_cannot_check}{Logical. Where auto mode's safety
+check is not available (for example behind a gateway that drops it), the
+CLI refuses the calls that need it. When \code{TRUE}, it asks the permission
+callback (\code{can_use_tool}, or a \code{PermissionRequestMessage} when there is no
+callback) instead, with \code{auto_mode_unchecked = TRUE} in the context. Turn
+this on only if a person answers: a callback that allows everything would
+run those calls with no check. Calls stay refused when the check fails or
+times out, and under auto mode deny rules. Requires Claude Code >= 2.1.339;
+older versions ignore it and keep refusing the calls.}
 }
 \value{
 Object of class \code{ClaudeAgentOptions}.

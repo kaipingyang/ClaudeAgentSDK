@@ -1,5 +1,58 @@
 # Changelog
 
+# ClaudeAgentSDK 0.2.5.9003
+
+Parity follow-up against the official Python `claude-agent-sdk` v0.2.184 -> v0.2.193, plus three
+changes on upstream `main` (fbab8c5) that no release carries yet (#1620, #1626, #1635).
+
+### Security
+- Every option value now goes to the CLI as one `--flag=value` argument (`--model=`, `--add-dir=`,
+  `--system-prompt=`, `--permission-mode=`, `--allowedTools=`, ...), so a value that begins with
+  dashes or looks like another option is always read as the value. `--settings` stays two
+  arguments and a dash-leading path gets `./`; `--output-format`/`--input-format stream-json` and
+  a JSON `--mcp-config` are unchanged. A list where a single value is expected raises a
+  `claude_error_cli_connection` (Python #1501, v0.2.190).
+
+### New features
+- `ClaudeAgentOptions(ask_when_auto_mode_cannot_check = TRUE)` asks the permission callback (or
+  yields a `PermissionRequestMessage`) about tool calls auto mode cannot check, instead of the
+  CLI refusing them. `ToolPermissionContext()` and `PermissionRequestMessage()` gain
+  `auto_mode_unchecked`. Requires Claude Code >= 2.1.339 (Python #1626, unreleased).
+- `system_prompt = list(type = "custom", prompt = ...)` is sent as `--system-prompt=` (the
+  Python SDK already supported this form).
+
+### Bug fixes
+- The `sandbox` option is merged into the settings' own `sandbox` block instead of replacing it:
+  nested objects merge key by key, `filesystem.denyRead`/`denyWrite`, `network.deniedDomains` and
+  `credentials.files`/`envVars` are combined, `ripgrep` and `network.tlsTerminate` are replaced
+  whole, a `filesystem.disabled: true` and the settings' proxy ports are dropped where they would
+  bypass the option. With `sandbox` set, `extra_args$settings` is merged when `settings` is unset
+  and is not sent as a second `--settings`. Settings that cannot be read or parsed now raise
+  instead of being silently dropped, without quoting inline JSON (Python #1500, v0.2.191).
+- A blank deny message, from `PermissionResultDeny()` or `deny_tool()`, becomes
+  "Permission to use <tool> has been denied." because the API refuses an empty error tool
+  result (Python #1504, v0.2.191).
+- For paths longer than 200 characters, the prefix fallback that finds a project's session
+  directory only returns a directory whose sessions record this path (last `relocated` entry,
+  else first top-level `cwd`), so two long paths sharing a prefix no longer see each other's
+  sessions (Python #1503, v0.2.191).
+- `disconnect()` called while a `receive_messages()`/`receive_response()` loop is reading ends
+  the loop without an error; messages not read yet are dropped. Previously the next iteration
+  failed with "attempt to apply non-function" (Python #1635, unreleased).
+- `disconnect()` says so (with the pid) when Claude Code was still running 3 seconds after it
+  was asked to stop and has to be killed (Python #1620, unreleased).
+
+### Not ported
+- `wait_for_background_agents` (Python #1620): needs the CLI's `session_state_changed` frames
+  and prompt uuids; R callers that keep background agents use `receive_messages()` or the async
+  readers and stop on their own condition. Left for a later release.
+- `session_store` follow-ups (Python #1388, #1621): this package has no `session_store`.
+- `--await-initialize` and keeping stdin open for an in-progress run (Python #1602): only used
+  with the bundled CLI, which this package does not ship. With Claude Code >= 2.1.261 it can be
+  passed as `extra_args = list("await-initialize" = NULL)`.
+- TypeScript SDK: new CLI fields (for example `notText` and `part` on a Read result) are kept
+  as-is in `tool_use_result`. `settingsDelivery` may be added in a future release.
+
 # ClaudeAgentSDK 0.2.5.9002
 
 Parity follow-up against the official Python `claude-agent-sdk` v0.2.110 -> v0.2.184.

@@ -70,16 +70,79 @@ NULL
   tryCatch(normalizePath(d, mustWork = FALSE), error = function(e) d)
 }
 
+# The sanitized form of a path, before any truncation.
+.full_sanitize <- function(name) gsub("[^a-zA-Z0-9]", "-", name, perl = TRUE)
+
+# One transcript line as a list, or list() if it is not a JSON object.
+.parse_entry <- function(line) {
+  parsed <- tryCatch(jsonlite::fromJSON(line, simplifyVector = FALSE),
+                     error = function(e) NULL)
+  if (is.list(parsed) && !is.null(names(parsed))) parsed else list()
+}
+
+# The project path a session file was stored under, if recorded: the last
+# "relocated" entry (the CLI's /cd keeps the original cwd on earlier
+# entries), else the first top-level `cwd`. Only top-level fields count,
+# because tool inputs and results can carry the same keys.
+.read_session_project_path <- function(file_path) {
+  lite <- .read_session_lite(file_path)
+  if (is.null(lite)) return(NULL)
+  tail_lines <- rev(strsplit(lite$tail, "\n")[[1L]])
+  for (line in tail_lines[grepl('"relocatedCwd"', tail_lines, fixed = TRUE)]) {
+    entry <- .parse_entry(line)
+    cwd <- entry[["relocatedCwd"]]
+    if (identical(entry[["type"]], "relocated") && is.character(cwd) && length(cwd) == 1L) {
+      return(cwd)
+    }
+  }
+  # Line by line rather than from the head window: a long first prompt can
+  # push the first entry with a cwd past it.
+  con <- tryCatch(file(file_path, open = "r", encoding = "UTF-8"), error = function(e) NULL)
+  if (is.null(con)) return(NULL)
+  on.exit(close(con), add = TRUE)
+  repeat {
+    line <- tryCatch(readLines(con, n = 1L, warn = FALSE), error = function(e) character(0))
+    if (!length(line)) return(NULL)
+    if (grepl('"cwd"', line, fixed = TRUE)) {
+      cwd <- .parse_entry(line)[["cwd"]]
+      if (is.character(cwd) && length(cwd) == 1L) return(cwd)
+    }
+  }
+}
+
+# Whether any session in project_dir was stored under project_path, compared
+# in full sanitized form. A directory with no recorded path does not match.
+.dir_belongs_to_project <- function(project_dir, project_path) {
+  wanted <- .full_sanitize(project_path)
+  files <- tryCatch(list.files(project_dir, pattern = "\\.jsonl$", full.names = TRUE),
+                    error = function(e) character(0))
+  for (f in files[!dir.exists(files)]) {
+    cwd <- .read_session_project_path(f)
+    if (is.null(cwd) || !nzchar(cwd)) next
+    found <- .full_sanitize(enc2utf8(cwd))
+    if (identical(found, wanted)) return(TRUE)
+  }
+  FALSE
+}
+
+# Tolerates hash mismatches for long paths (> 200 chars): older CLI builds used
+# Bun.hash for the directory suffix where this SDK uses simpleHash. When the
+# exact match doesn't exist, fall back to directories with the same 200-char
+# prefix. Two long paths can share that prefix, so a candidate is returned only
+# if its sessions record this path (Python SDK #1503).
 .find_project_dir <- function(project_path) {
   exact <- .get_project_dir(project_path)
   if (dir.exists(exact)) return(exact)
   sanitized <- .sanitize_path(project_path)
   if (nchar(sanitized) <= .MAX_SANITIZED_LENGTH) return(NULL)
-  prefix        <- substr(sanitized, 1L, .MAX_SANITIZED_LENGTH)
-  projects_dir  <- .get_projects_dir()
-  entries <- tryCatch(list.files(projects_dir, full.names = TRUE), error = function(e) character(0))
+  prefix  <- paste0(substr(sanitized, 1L, .MAX_SANITIZED_LENGTH), "-")
+  entries <- tryCatch(sort(list.files(.get_projects_dir(), full.names = TRUE)),
+                      error = function(e) character(0))
   for (e in entries) {
-    if (dir.exists(e) && startsWith(basename(e), paste0(prefix, "-"))) return(e)
+    if (startsWith(basename(e), prefix) && dir.exists(e) &&
+        .dir_belongs_to_project(e, project_path)) {
+      return(e)
+    }
   }
   NULL
 }
