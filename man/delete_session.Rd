@@ -18,8 +18,8 @@ Invisibly \code{TRUE}.
 Removes the session's JSONL file permanently.
 }
 \examples{
-\donttest{
-# Only run this if you have a session you want to delete
-# delete_session("xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")
+\dontrun{
+# Not run: this changes your real Claude Code session files.
+delete_session("xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")
 }
 }

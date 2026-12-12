@@ -279,3 +279,10 @@ test_that(".sanitize_unicode_tag applies NFKC normalisation", {
     skip("stringi not available")
   }
 })
+
+test_that("tests never resolve Claude Code data under the user's home (CRAN policy)", {
+  config <- normalizePath(ClaudeAgentSDK:::.get_claude_config_dir(), mustWork = FALSE)
+  home <- normalizePath(path.expand("~"), mustWork = FALSE)
+  expect_false(startsWith(config, file.path(home, ".claude")))
+  expect_true(startsWith(normalizePath(ClaudeAgentSDK:::.get_projects_dir(), mustWork = FALSE), config))
+})

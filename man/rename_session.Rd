@@ -25,7 +25,8 @@ Appends a \code{custom-title} JSONL entry to the session file.
 calls are safe — most recent wins.
 }
 \examples{
-\donttest{
+\dontrun{
+# Not run: this changes your real Claude Code session files.
 sessions <- list_sessions(limit = 1L)
 if (length(sessions) > 0) {
   rename_session(sessions[[1]]$session_id, "My renamed session")

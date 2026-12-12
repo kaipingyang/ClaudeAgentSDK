@@ -22,3 +22,4 @@
 ^CRAN-SUBMISSION$
 ^\.kiro$
 ^test\.R$
+^claude-agent-sdk-typescript$

@@ -29,7 +29,8 @@ NULL
 #'   are searched.
 #' @return Invisibly `NULL`.
 #' @examples
-#' \donttest{
+#' \dontrun{
+#' # Not run: this changes your real Claude Code session files.
 #' sessions <- list_sessions(limit = 1L)
 #' if (length(sessions) > 0) {
 #'   rename_session(sessions[[1]]$session_id, "My renamed session")
@@ -64,7 +65,8 @@ rename_session <- function(session_id, title, directory = NULL) {
 #' @param directory Character or NULL. Project directory.
 #' @return Invisibly `NULL`.
 #' @examples
-#' \donttest{
+#' \dontrun{
+#' # Not run: this changes your real Claude Code session files.
 #' sessions <- list_sessions(limit = 1L)
 #' if (length(sessions) > 0) {
 #'   tag_session(sessions[[1]]$session_id, "important")
@@ -102,9 +104,9 @@ tag_session <- function(session_id, tag = NULL, directory = NULL) {
 #' @param directory Character or NULL. Project directory.
 #' @return Invisibly `TRUE`.
 #' @examples
-#' \donttest{
-#' # Only run this if you have a session you want to delete
-#' # delete_session("xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")
+#' \dontrun{
+#' # Not run: this changes your real Claude Code session files.
+#' delete_session("xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")
 #' }
 #' @export
 delete_session <- function(session_id, directory = NULL) {
@@ -138,7 +140,8 @@ delete_session <- function(session_id, directory = NULL) {
 #'   derives title from the original + " (fork)".
 #' @return A `ForkSessionResult` object with a `session_id` field.
 #' @examples
-#' \donttest{
+#' \dontrun{
+#' # Not run: this changes your real Claude Code session files.
 #' sessions <- list_sessions(limit = 1L)
 #' if (length(sessions) > 0) {
 #'   forked <- fork_session(sessions[[1]]$session_id, title = "Branch A")

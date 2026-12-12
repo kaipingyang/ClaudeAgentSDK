@@ -22,7 +22,8 @@ Appends a \code{tag} JSONL entry. Pass \code{NULL} to clear the tag.
 Tags are Unicode-sanitized before storing.
 }
 \examples{
-\donttest{
+\dontrun{
+# Not run: this changes your real Claude Code session files.
 sessions <- list_sessions(limit = 1L)
 if (length(sessions) > 0) {
   tag_session(sessions[[1]]$session_id, "important")

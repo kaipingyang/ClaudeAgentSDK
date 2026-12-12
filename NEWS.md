@@ -1,5 +1,22 @@
 # Changelog
 
+# ClaudeAgentSDK 0.2.5.9004
+
+### CRAN policy: nothing writes to the user's home
+- The examples of `rename_session()`, `tag_session()`, `delete_session()` and `fork_session()`
+  are now `\dontrun{}`. They changed the newest real session under `~/.claude`, and
+  `R CMD check --as-cran` runs `\donttest{}` examples.
+- The tests point `CLAUDE_CONFIG_DIR` at a temporary directory for the whole run
+  (`tests/testthat/setup-isolate-claude-config.R`). The session mutation tests used to create
+  and delete project folders under the real `~/.claude/projects`. A test now checks that the
+  resolved config directory is not under the home folder.
+- Tests that start the real Claude Code CLI are skipped on CRAN. They need a login and leave
+  session transcripts and CLI temp folders behind. Off CRAN they use the real config folder
+  (`tests/testthat/helper-live-cli.R`).
+- `.Rbuildignore` excludes a local `claude-agent-sdk-typescript/` checkout.
+- Regenerated the `split_lines_with_buffer()` and `.new_stream_line_decoder()` help pages, which
+  had not been rebuilt after the chunked decoder change.
+
 # ClaudeAgentSDK 0.2.5.9003
 
 Parity follow-up against the official Python `claude-agent-sdk` v0.2.184 -> v0.2.193, plus three

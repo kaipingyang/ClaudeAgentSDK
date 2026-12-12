@@ -31,7 +31,8 @@ with fresh UUIDs, preserving the \code{parentUuid} chain. Supports
 \code{up_to_message_id} for branching from a specific point.
 }
 \examples{
-\donttest{
+\dontrun{
+# Not run: this changes your real Claude Code session files.
 sessions <- list_sessions(limit = 1L)
 if (length(sessions) > 0) {
   forked <- fork_session(sessions[[1]]$session_id, title = "Branch A")

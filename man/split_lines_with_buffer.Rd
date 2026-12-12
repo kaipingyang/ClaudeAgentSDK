@@ -7,7 +7,8 @@
 split_lines_with_buffer(buf, new_output)
 }
 \arguments{
-\item{buf}{Character(1). Current carry-over buffer (may be empty string).}
+\item{buf}{Character(1), or an internal chunked decoder. Current carry-over
+buffer (may be empty string).}
 
 \item{new_output}{Character(1). Raw bytes / text just read from the process.}
 }
@@ -16,7 +17,7 @@ Named list with:
 \itemize{
 \item \code{complete_lines} — Character vector of fully terminated lines (newline
 stripped).
-\item \code{remaining} — Character(1) with any trailing partial line.
+\item \code{remaining} — Carry-over buffer or decoder.
 }
 }
 \description{
