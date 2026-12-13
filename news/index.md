@@ -1,5 +1,15 @@
 # Changelog
 
+## ClaudeAgentSDK 0.3.1
+
+Resubmission after the 0.3.0 CRAN pretest failed on Windows. No change
+to the package code.
+
+- Tests that need symbolic links, paths longer than the Windows limit,
+  or a temporary folder without junctions now skip or compare paths in a
+  way that works on Windows.
+- Description spells out the acronym SDK.
+
 ## ClaudeAgentSDK 0.3.0
 
 First CRAN release candidate since 0.2.0. Collects 0.2.1 to 0.2.5.9004
