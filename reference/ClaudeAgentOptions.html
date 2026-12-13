@@ -11,7 +11,7 @@ field-for-field."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">ClaudeAgentSDK</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.5.9002</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -95,7 +95,8 @@ field-for-field.</p>
 <span>  verbatim_prompts <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  forward_subagent_text <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  resume_session_at <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  resume_drops_turn <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  resume_drops_turn <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ask_when_auto_mode_cannot_check <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -324,6 +325,18 @@ this earlier transcript entry (<code>--resume-session-at</code>).</p></dd>
 <dt id="arg-resume-drops-turn">resume_drops_turn<a class="anchor" aria-label="anchor" href="#arg-resume-drops-turn"></a></dt>
 <dd><p>Character or NULL. With <code>resume_session_at</code>, validate
 that only entries of this turn are dropped (<code>--resume-drops-turn</code>).</p></dd>
+
+
+<dt id="arg-ask-when-auto-mode-cannot-check">ask_when_auto_mode_cannot_check<a class="anchor" aria-label="anchor" href="#arg-ask-when-auto-mode-cannot-check"></a></dt>
+<dd><p>Logical. Where auto mode's safety
+check is not available (for example behind a gateway that drops it), the
+CLI refuses the calls that need it. When <code>TRUE</code>, it asks the permission
+callback (<code>can_use_tool</code>, or a <code>PermissionRequestMessage</code> when there is no
+callback) instead, with <code>auto_mode_unchecked = TRUE</code> in the context. Turn
+this on only if a person answers: a callback that allows everything would
+run those calls with no check. Calls stay refused when the check fails or
+times out, and under auto mode deny rules. Requires Claude Code &gt;= 2.1.339;
+older versions ignore it and keep refusing the calls.</p></dd>
 
 </dl></div>
     <div class="section level2">

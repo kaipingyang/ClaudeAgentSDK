@@ -13,7 +13,8 @@ split_lines_with_buffer(buf, new_output)
 
 - buf:
 
-  Character(1). Current carry-over buffer (may be empty string).
+  Character(1), or an internal chunked decoder. Current carry-over
+  buffer (may be empty string).
 
 - new_output:
 
@@ -26,4 +27,4 @@ Named list with:
 - `complete_lines` — Character vector of fully terminated lines (newline
   stripped).
 
-- `remaining` — Character(1) with any trailing partial line.
+- `remaining` — Carry-over buffer or decoder.

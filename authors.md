@@ -9,13 +9,13 @@
 Source:
 [`DESCRIPTION`](https://github.com/kaipingyang/ClaudeAgentSDK/blob/main/DESCRIPTION)
 
-Yang K (2026). *ClaudeAgentSDK: R SDK for Claude Code Agent*. R package
-version 0.2.5.9002, <https://kaipingyang.github.io/ClaudeAgentSDK/>.
+Yang K (2026). *ClaudeAgentSDK: Agent SDK for 'Claude Code'*. R package
+version 0.3.0, <https://kaipingyang.github.io/ClaudeAgentSDK/>.
 
     @Manual{,
-      title = {ClaudeAgentSDK: R SDK for Claude Code Agent},
+      title = {ClaudeAgentSDK: Agent SDK for 'Claude Code'},
       author = {Kaiping Yang},
       year = {2026},
-      note = {R package version 0.2.5.9002},
+      note = {R package version 0.3.0},
       url = {https://kaipingyang.github.io/ClaudeAgentSDK/},
     }

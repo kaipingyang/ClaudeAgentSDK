@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ClaudeAgentSDK</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.5.9002</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,7 +53,8 @@
 <span>  decision_reason <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  display_name <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  description <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  description <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  auto_mode_unchecked <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -100,6 +101,14 @@ request was triggered (e.g. a PreToolUse hook's <code>permissionDecisionReason</
 <dt id="arg-description">description<a class="anchor" aria-label="anchor" href="#arg-description"></a></dt>
 <dd><p>Character or NULL. Human-readable subtitle for the
 permission UI.</p></dd>
+
+
+<dt id="arg-auto-mode-unchecked">auto_mode_unchecked<a class="anchor" aria-label="anchor" href="#arg-auto-mode-unchecked"></a></dt>
+<dd><p>Logical. <code>TRUE</code> when auto mode's safety check
+did not run for this call, so a person should see it; <code>decision_reason</code>
+has the sentence to show. An allow covers this call only: the CLI drops
+any <code>updated_permissions</code> returned with it. See
+<code>ask_when_auto_mode_cannot_check</code> in <code><a href="ClaudeAgentOptions.html">ClaudeAgentOptions()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

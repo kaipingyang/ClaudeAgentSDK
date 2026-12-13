@@ -11,7 +11,7 @@ The generator terminates automatically after the ResultMessage."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">ClaudeAgentSDK</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.5.9002</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,6 +85,7 @@ generator is exhausted.  For a simpler synchronous API see <code><a href="claude
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="co"># Not run: needs an installed, logged-in Claude Code CLI and calls the model.</span></span></span>
 <span class="r-in"><span><span class="va">gen</span> <span class="op">&lt;-</span> <span class="fu">claude_query</span><span class="op">(</span><span class="st">"What is 2 + 2?"</span>, <span class="fu"><a href="ClaudeAgentOptions.html">ClaudeAgentOptions</a></span><span class="op">(</span>max_turns <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">coro</span><span class="fu">::</span><span class="fu"><a href="https://coro.r-lib.org/reference/collect.html" class="external-link">loop</a></span><span class="op">(</span><span class="kw">for</span> <span class="op">(</span><span class="va">msg</span> <span class="kw">in</span> <span class="va">gen</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">inherits</a></span><span class="op">(</span><span class="va">msg</span>, <span class="st">"AssistantMessage"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>

@@ -20,7 +20,8 @@ PermissionRequestMessage(
   decision_reason = NULL,
   title = NULL,
   display_name = NULL,
-  description = NULL
+  description = NULL,
+  auto_mode_unchecked = FALSE
 )
 ```
 
@@ -69,6 +70,12 @@ PermissionRequestMessage(
 - description:
 
   Character or NULL. Subtitle for the permission UI.
+
+- auto_mode_unchecked:
+
+  Logical. `TRUE` when auto mode's safety check did not run for this
+  call (see
+  [`ToolPermissionContext()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/ToolPermissionContext.md)).
 
 ## Value
 

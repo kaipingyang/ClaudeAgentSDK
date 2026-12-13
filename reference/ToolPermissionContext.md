@@ -14,7 +14,8 @@ ToolPermissionContext(
   decision_reason = NULL,
   title = NULL,
   display_name = NULL,
-  description = NULL
+  description = NULL,
+  auto_mode_unchecked = FALSE
 )
 ```
 
@@ -59,6 +60,15 @@ ToolPermissionContext(
 - description:
 
   Character or NULL. Human-readable subtitle for the permission UI.
+
+- auto_mode_unchecked:
+
+  Logical. `TRUE` when auto mode's safety check did not run for this
+  call, so a person should see it; `decision_reason` has the sentence to
+  show. An allow covers this call only: the CLI drops any
+  `updated_permissions` returned with it. See
+  `ask_when_auto_mode_cannot_check` in
+  [`ClaudeAgentOptions()`](https://kaipingyang.github.io/ClaudeAgentSDK/reference/ClaudeAgentOptions.md).
 
 ## Value
 

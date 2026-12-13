@@ -344,6 +344,7 @@ execute.
 
 #### Examples
 
+    # Not run: needs an installed, logged-in Claude Code CLI and calls the model.
     # Allow once (no rule written)
     client$approve_tool(rid)
 
@@ -378,7 +379,8 @@ Deny a pending tool request.
 
 - `message`:
 
-  Character. Reason for denial (default `"Denied by user"`).
+  Character. Reason for denial (default `"Denied by user"`). A blank
+  message is replaced by a sentence naming the tool.
 
 - `interrupt`:
 
@@ -707,6 +709,7 @@ The objects of this class are cloneable with this method.
 
 ``` r
 if (FALSE) { # \dontrun{
+# Not run: needs an installed, logged-in Claude Code CLI and calls the model.
 # Multi-turn conversation
 client <- ClaudeSDKClient$new(ClaudeAgentOptions(max_turns = 3L))
 client$connect()
@@ -727,6 +730,7 @@ client$disconnect()
 ## ------------------------------------------------
 
 if (FALSE) { # \dontrun{
+# Not run: needs an installed, logged-in Claude Code CLI and calls the model.
 # Allow once (no rule written)
 client$approve_tool(rid)
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ClaudeAgentSDK</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.5.9002</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,66 @@
       <small>Source: <a href="https://github.com/kaipingyang/ClaudeAgentSDK/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.0" id="claudeagentsdk-030">ClaudeAgentSDK 0.3.0<a class="anchor" aria-label="anchor" href="#claudeagentsdk-030"></a></h2>
+<p>First CRAN release candidate since 0.2.0. Collects 0.2.1 to 0.2.5.9004 below.</p>
+<div class="section level4">
+<h4 id="cran-preparation-0-3-0">CRAN preparation<a class="anchor" aria-label="anchor" href="#cran-preparation-0-3-0"></a></h4>
+<ul><li>The examples of <code><a href="../reference/rename_session.html">rename_session()</a></code>, <code><a href="../reference/tag_session.html">tag_session()</a></code>, <code><a href="../reference/delete_session.html">delete_session()</a></code> and <code><a href="../reference/fork_session.html">fork_session()</a></code> run again: they build a throwaway Claude config folder under <code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir()</a></code> (<code>CLAUDE_CONFIG_DIR</code>), so they never touch <code>~/.claude</code>.</li>
+<li>
+<code><a href="../reference/find_claude.html">find_claude()</a></code>’s example runs when a <code>claude</code> binary is on the <code>PATH</code>.</li>
+<li>The remaining <code>\dontrun{}</code> examples (they start the Claude Code CLI and call the model) say so in a comment.</li>
+<li>Title is now “Agent SDK for ‘Claude Code’”. <code>knitr</code> and <code>rmarkdown</code> left <code>Suggests</code> (the package ships no vignettes).</li>
+<li>Tests pass on macOS and Windows: the session mutation tests resolve the temporary directory the same way the package does (it is a symlink on macOS and a short 8.3 path on Windows), and the asynchronous connect tests, whose fake CLI is a python3 script, skip on Windows and where python3 is missing.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.5.9004" id="claudeagentsdk-0259004">ClaudeAgentSDK 0.2.5.9004<a class="anchor" aria-label="anchor" href="#claudeagentsdk-0259004"></a></h2>
+<div class="section level4">
+<h4 id="cran-policy-nothing-writes-to-the-users-home-0-2-5-9004">CRAN policy: nothing writes to the user’s home<a class="anchor" aria-label="anchor" href="#cran-policy-nothing-writes-to-the-users-home-0-2-5-9004"></a></h4>
+<ul><li>The examples of <code><a href="../reference/rename_session.html">rename_session()</a></code>, <code><a href="../reference/tag_session.html">tag_session()</a></code>, <code><a href="../reference/delete_session.html">delete_session()</a></code> and <code><a href="../reference/fork_session.html">fork_session()</a></code> are now <code>\dontrun{}</code>. They changed the newest real session under <code>~/.claude</code>, and <code>R CMD check --as-cran</code> runs <code>\donttest{}</code> examples.</li>
+<li>The tests point <code>CLAUDE_CONFIG_DIR</code> at a temporary directory for the whole run (<code>tests/testthat/setup-isolate-claude-config.R</code>). The session mutation tests used to create and delete project folders under the real <code>~/.claude/projects</code>. A test now checks that the resolved config directory is not under the home folder.</li>
+<li>Tests that start the real Claude Code CLI are skipped on CRAN. They need a login and leave session transcripts and CLI temp folders behind. Off CRAN they use the real config folder (<code>tests/testthat/helper-live-cli.R</code>).</li>
+<li>
+<code>.Rbuildignore</code> excludes a local <code>claude-agent-sdk-typescript/</code> checkout.</li>
+<li>Regenerated the <code><a href="../reference/split_lines_with_buffer.html">split_lines_with_buffer()</a></code> and <code><a href="../reference/dot-new_stream_line_decoder.html">.new_stream_line_decoder()</a></code> help pages, which had not been rebuilt after the chunked decoder change.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.5.9003" id="claudeagentsdk-0259003">ClaudeAgentSDK 0.2.5.9003<a class="anchor" aria-label="anchor" href="#claudeagentsdk-0259003"></a></h2>
+<p>Parity follow-up against the official Python <code>claude-agent-sdk</code> v0.2.184 -&gt; v0.2.193, plus three changes on upstream <code>main</code> (fbab8c5) that no release carries yet (<a href="https://github.com/kaipingyang/ClaudeAgentSDK/issues/1620" class="external-link">#1620</a>, <a href="https://github.com/kaipingyang/ClaudeAgentSDK/issues/1626" class="external-link">#1626</a>, <a href="https://github.com/kaipingyang/ClaudeAgentSDK/issues/1635" class="external-link">#1635</a>).</p>
+<div class="section level4">
+<h4 id="security-0-2-5-9003">Security<a class="anchor" aria-label="anchor" href="#security-0-2-5-9003"></a></h4>
+<ul><li>Every option value now goes to the CLI as one <code>--flag=value</code> argument (<code>--model=</code>, <code>--add-dir=</code>, <code>--system-prompt=</code>, <code>--permission-mode=</code>, <code>--allowedTools=</code>, …), so a value that begins with dashes or looks like another option is always read as the value. <code>--settings</code> stays two arguments and a dash-leading path gets <code>./</code>; <code>--output-format</code>/<code>--input-format stream-json</code> and a JSON <code>--mcp-config</code> are unchanged. A list where a single value is expected raises a <code>claude_error_cli_connection</code> (Python <a href="https://github.com/kaipingyang/ClaudeAgentSDK/issues/1501" class="external-link">#1501</a>, v0.2.190).</li>
+</ul></div>
+<div class="section level4">
+<h4 id="new-features-0-2-5-9003">New features<a class="anchor" aria-label="anchor" href="#new-features-0-2-5-9003"></a></h4>
+<ul><li>
+<code>ClaudeAgentOptions(ask_when_auto_mode_cannot_check = TRUE)</code> asks the permission callback (or yields a <code>PermissionRequestMessage</code>) about tool calls auto mode cannot check, instead of the CLI refusing them. <code><a href="../reference/ToolPermissionContext.html">ToolPermissionContext()</a></code> and <code><a href="../reference/PermissionRequestMessage.html">PermissionRequestMessage()</a></code> gain <code>auto_mode_unchecked</code>. Requires Claude Code &gt;= 2.1.339 (Python <a href="https://github.com/kaipingyang/ClaudeAgentSDK/issues/1626" class="external-link">#1626</a>, unreleased).</li>
+<li>
+<code>system_prompt = list(type = "custom", prompt = ...)</code> is sent as <code>--system-prompt=</code> (the Python SDK already supported this form).</li>
+</ul></div>
+<div class="section level4">
+<h4 id="bug-fixes-0-2-5-9003">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-2-5-9003"></a></h4>
+<ul><li>The <code>sandbox</code> option is merged into the settings’ own <code>sandbox</code> block instead of replacing it: nested objects merge key by key, <code>filesystem.denyRead</code>/<code>denyWrite</code>, <code>network.deniedDomains</code> and <code>credentials.files</code>/<code>envVars</code> are combined, <code>ripgrep</code> and <code>network.tlsTerminate</code> are replaced whole, a <code>filesystem.disabled: true</code> and the settings’ proxy ports are dropped where they would bypass the option. With <code>sandbox</code> set, <code>extra_args$settings</code> is merged when <code>settings</code> is unset and is not sent as a second <code>--settings</code>. Settings that cannot be read or parsed now raise instead of being silently dropped, without quoting inline JSON (Python <a href="https://github.com/kaipingyang/ClaudeAgentSDK/issues/1500" class="external-link">#1500</a>, v0.2.191).</li>
+<li>A blank deny message, from <code><a href="../reference/PermissionResultDeny.html">PermissionResultDeny()</a></code> or <code>deny_tool()</code>, becomes “Permission to use <tool> has been denied.” because the API refuses an empty error tool result (Python <a href="https://github.com/kaipingyang/ClaudeAgentSDK/issues/1504" class="external-link">#1504</a>, v0.2.191).</tool></li>
+<li>For paths longer than 200 characters, the prefix fallback that finds a project’s session directory only returns a directory whose sessions record this path (last <code>relocated</code> entry, else first top-level <code>cwd</code>), so two long paths sharing a prefix no longer see each other’s sessions (Python <a href="https://github.com/kaipingyang/ClaudeAgentSDK/issues/1503" class="external-link">#1503</a>, v0.2.191).</li>
+<li>
+<code>disconnect()</code> called while a <code>receive_messages()</code>/<code>receive_response()</code> loop is reading ends the loop without an error; messages not read yet are dropped. Previously the next iteration failed with “attempt to apply non-function” (Python <a href="https://github.com/kaipingyang/ClaudeAgentSDK/issues/1635" class="external-link">#1635</a>, unreleased).</li>
+<li>
+<code>disconnect()</code> says so (with the pid) when Claude Code was still running 3 seconds after it was asked to stop and has to be killed (Python <a href="https://github.com/kaipingyang/ClaudeAgentSDK/issues/1620" class="external-link">#1620</a>, unreleased).</li>
+</ul></div>
+<div class="section level4">
+<h4 id="not-ported-0-2-5-9003">Not ported<a class="anchor" aria-label="anchor" href="#not-ported-0-2-5-9003"></a></h4>
+<ul><li>
+<code>wait_for_background_agents</code> (Python <a href="https://github.com/kaipingyang/ClaudeAgentSDK/issues/1620" class="external-link">#1620</a>): needs the CLI’s <code>session_state_changed</code> frames and prompt uuids; R callers that keep background agents use <code>receive_messages()</code> or the async readers and stop on their own condition. Left for a later release.</li>
+<li>
+<code>session_store</code> follow-ups (Python <a href="https://github.com/kaipingyang/ClaudeAgentSDK/issues/1388" class="external-link">#1388</a>, <a href="https://github.com/kaipingyang/ClaudeAgentSDK/issues/1621" class="external-link">#1621</a>): this package has no <code>session_store</code>.</li>
+<li>
+<code>--await-initialize</code> and keeping stdin open for an in-progress run (Python <a href="https://github.com/kaipingyang/ClaudeAgentSDK/issues/1602" class="external-link">#1602</a>): only used with the bundled CLI, which this package does not ship. With Claude Code &gt;= 2.1.261 it can be passed as <code>extra_args = list("await-initialize" = NULL)</code>.</li>
+<li>TypeScript SDK: new CLI fields (for example <code>notText</code> and <code>part</code> on a Read result) are kept as-is in <code>tool_use_result</code>. <code>settingsDelivery</code> may be added in a future release.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.5.9002" id="claudeagentsdk-0259002">ClaudeAgentSDK 0.2.5.9002<a class="anchor" aria-label="anchor" href="#claudeagentsdk-0259002"></a></h2>
 <p>Parity follow-up against the official Python <code>claude-agent-sdk</code> v0.2.110 -&gt; v0.2.184.</p>

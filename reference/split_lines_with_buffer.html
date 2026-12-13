@@ -9,7 +9,7 @@ Returns completed lines and any remaining partial line."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">ClaudeAgentSDK</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.5.9002</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,7 +55,8 @@ Returns completed lines and any remaining partial line.</p>
 
 
 <dl><dt id="arg-buf">buf<a class="anchor" aria-label="anchor" href="#arg-buf"></a></dt>
-<dd><p>Character(1). Current carry-over buffer (may be empty string).</p></dd>
+<dd><p>Character(1), or an internal chunked decoder. Current carry-over
+buffer (may be empty string).</p></dd>
 
 
 <dt id="arg-new-output">new_output<a class="anchor" aria-label="anchor" href="#arg-new-output"></a></dt>
@@ -66,7 +67,7 @@ Returns completed lines and any remaining partial line.</p>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Named list with:</p><ul><li><p><code>complete_lines</code> — Character vector of fully terminated lines (newline
 stripped).</p></li>
-<li><p><code>remaining</code> — Character(1) with any trailing partial line.</p></li>
+<li><p><code>remaining</code> — Carry-over buffer or decoder.</p></li>
 </ul></div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

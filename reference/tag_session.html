@@ -11,7 +11,7 @@ Tags are Unicode-sanitized before storing."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">ClaudeAgentSDK</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.5.9002</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,14 +76,29 @@ Tags are Unicode-sanitized before storing.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="va">sessions</span> <span class="op">&lt;-</span> <span class="fu"><a href="list_sessions.html">list_sessions</a></span><span class="op">(</span>limit <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">sessions</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="fu">tag_session</span><span class="op">(</span><span class="va">sessions</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">session_id</span>, <span class="st">"important"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="co"># Clear the tag</span></span></span>
-<span class="r-in"><span>  <span class="fu">tag_session</span><span class="op">(</span><span class="va">sessions</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">session_id</span>, <span class="cn">NULL</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-in"><span><span class="co"># }</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Works on a throwaway Claude config folder, so ~/.claude is never touched.</span></span></span>
+<span class="r-in"><span><span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"CLAUDE_CONFIG_DIR"</span>, unset <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">cfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"claude-config-"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span>CLAUDE_CONFIG_DIR <span class="op">=</span> <span class="va">cfg</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">proj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="st">"projects"</span>, <span class="st">"-tmp-demo"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">proj</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sid</span> <span class="op">&lt;-</span> <span class="st">"1b4e28ba-2fa1-4d3b-a3f5-ef19b5a7633b"</span></span></span>
+<span class="r-in"><span><span class="va">u1</span> <span class="op">&lt;-</span> <span class="st">"6a1f0c2e-0d1b-4c4e-9a52-1b2c3d4e5f60"</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">'{"type":"user","uuid":"'</span>, <span class="va">u1</span>, <span class="st">'","sessionId":"'</span>, <span class="va">sid</span>,</span></span>
+<span class="r-in"><span>         <span class="st">'","parentUuid":null,"message":{"role":"user","content":"hello"}}'</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">'{"type":"assistant","uuid":"7b2e1d3f-1e2c-4d5f-8b63-2c3d4e5f6071",'</span>,</span></span>
+<span class="r-in"><span>         <span class="st">'"sessionId":"'</span>, <span class="va">sid</span>, <span class="st">'","parentUuid":"'</span>, <span class="va">u1</span>, <span class="st">'","message":'</span>,</span></span>
+<span class="r-in"><span>         <span class="st">'{"role":"assistant","content":[{"type":"text","text":"hi"}],"model":"m"}}'</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">proj</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">sid</span>, <span class="st">".jsonl"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="fu">tag_session</span><span class="op">(</span><span class="va">sid</span>, <span class="st">"experiment"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="get_session_info.html">get_session_info</a></span><span class="op">(</span><span class="va">sid</span><span class="op">)</span><span class="op">$</span><span class="va">tag</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "experiment"</span>
+<span class="r-in"><span><span class="fu">tag_session</span><span class="op">(</span><span class="va">sid</span>, <span class="cn">NULL</span><span class="op">)</span>  <span class="co"># clear the tag</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">cfg</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.unsetenv</a></span><span class="op">(</span><span class="st">"CLAUDE_CONFIG_DIR"</span><span class="op">)</span> <span class="kw">else</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span>CLAUDE_CONFIG_DIR <span class="op">=</span> <span class="va">old</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
