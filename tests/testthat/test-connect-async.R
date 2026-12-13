@@ -1,5 +1,8 @@
 async_connect_fixture <- function(mode = "ok", delay = 0.2, custom = FALSE,
                                   .env = parent.frame()) {
+  # The fake CLI is a python3 script started through its shebang line.
+  skip_on_os("windows")
+  skip_if(!nzchar(Sys.which("python3")), "python3 is not available")
   root <- tempfile("sdk-async-connect-")
   dir.create(root)
   peer <- file.path(root, "claude")

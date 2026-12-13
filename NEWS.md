@@ -13,6 +13,10 @@ First CRAN release candidate since 0.2.0. Collects 0.2.1 to 0.2.5.9004 below.
   model) say so in a comment.
 - Title is now "Agent SDK for 'Claude Code'". `knitr` and `rmarkdown` left
   `Suggests` (the package ships no vignettes).
+- Tests pass on macOS and Windows: the session mutation tests resolve the
+  temporary directory the same way the package does (it is a symlink on macOS
+  and a short 8.3 path on Windows), and the asynchronous connect tests, whose
+  fake CLI is a python3 script, skip on Windows and where python3 is missing.
 
 # ClaudeAgentSDK 0.2.5.9004
 
