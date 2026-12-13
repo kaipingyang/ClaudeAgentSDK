@@ -272,6 +272,13 @@ SubprocessCLITransport <- R6::R6Class(
           process$interrupt()
           process$wait(timeout = 3000)
           if (process$is_alive()) {
+            # Say so: work the CLI had not saved, such as a background
+            # sub-agent's, is lost (Python SDK #1620).
+            pid <- tryCatch(process$get_pid(), error = function(e) NA)
+            message(sprintf(
+              "Claude Code (pid %s) was still running 3 seconds after it was asked to stop; stopping it.",
+              pid
+            ))
             process$kill()
             process$wait(timeout = 2000)
           }
@@ -682,6 +689,7 @@ SubprocessCLITransport <- R6::R6Class(
                 if (is.list(msg) && identical(msg[["type"]], "control_request")) {
                   ctrl_msg <- private$handle_control_request(msg)
                   if (!is.null(ctrl_msg)) coro::yield(ctrl_msg)
+                  if (is.null(private$proc)) return(invisible(NULL))
                   next
                 }
 
@@ -694,9 +702,15 @@ SubprocessCLITransport <- R6::R6Class(
                 coro::yield(msg)
 
                 if (inherits(msg, "ResultMessage")) return(invisible(NULL))
+                # Messages not read yet are dropped after disconnect().
+                if (is.null(private$proc)) return(invisible(NULL))
               }
             }
           }
+
+          # disconnect() was called by the code reading the messages: the
+          # stream is over, without an error (Python SDK #1635).
+          if (is.null(private$proc)) break
 
           # Process exited
           if (!private$proc$is_alive()) {
@@ -768,7 +782,11 @@ SubprocessCLITransport <- R6::R6Class(
     # -----------------------------------------------------------------------
     build_command = function() {
       opts <- private$options
+      # Option values go out as one `--flag=value` argument, except the fixed
+      # `stream-json` values and where a comment below says why not
+      # (Python SDK #1501, v0.2.186).
       args <- c("--output-format", "stream-json", "--verbose")
+      fv <- .flag_with_value
 
 
       # Skills defaults (mirrors Python _apply_skills_defaults): compute
@@ -793,64 +811,67 @@ SubprocessCLITransport <- R6::R6Class(
 
       # system_prompt
       if (is.null(opts$system_prompt)) {
-        args <- c(args, "--system-prompt", "")
+        args <- c(args, fv("--system-prompt", ""))
       } else if (is.character(opts$system_prompt)) {
-        args <- c(args, "--system-prompt", opts$system_prompt)
+        args <- c(args, fv("--system-prompt", opts$system_prompt))
       } else if (is.list(opts$system_prompt)) {
         sp <- opts$system_prompt
         if (identical(sp[["type"]], "file")) {
-          args <- c(args, "--system-prompt-file", sp[["path"]])
+          args <- c(args, fv("--system-prompt-file", sp[["path"]]))
+        } else if (identical(sp[["type"]], "custom")) {
+          args <- c(args, fv("--system-prompt", sp[["prompt"]]))
         } else if (identical(sp[["type"]], "preset") && !is.null(sp[["append"]])) {
-          args <- c(args, "--append-system-prompt", sp[["append"]])
+          args <- c(args, fv("--append-system-prompt", sp[["append"]]))
         }
       }
 
       # tools
       if (!is.null(opts$tools)) {
         if (is.character(opts$tools)) {
-          if (length(opts$tools) == 0L) {
-            args <- c(args, "--tools", "")
-          } else {
-            args <- c(args, "--tools", paste(opts$tools, collapse = ","))
-          }
+          args <- c(args, fv("--tools", paste(opts$tools, collapse = ",")))
         } else if (is.list(opts$tools)) {
-          args <- c(args, "--tools", "default")
+          args <- c(args, fv("--tools", "default"))
         }
       }
 
-      if (length(eff_allowed_tools))    args <- c(args, "--allowedTools",   paste(eff_allowed_tools,    collapse = ","))
-      if (!is.null(opts$max_turns))      args <- c(args, "--max-turns",      as.character(opts$max_turns))
-      if (!is.null(opts$max_budget_usd)) args <- c(args, "--max-budget-usd", as.character(opts$max_budget_usd))
-      if (length(opts$disallowed_tools)) args <- c(args, "--disallowedTools", paste(opts$disallowed_tools, collapse = ","))
-      if (!is.null(opts$task_budget))    args <- c(args, "--task-budget",    as.character(opts$task_budget[["total"]]))
-      if (!is.null(opts$model))          args <- c(args, "--model",          opts$model)
-      if (!is.null(opts$fallback_model)) args <- c(args, "--fallback-model", opts$fallback_model)
-      if (length(opts$betas))            args <- c(args, "--betas",          paste(opts$betas, collapse = ","))
+      if (length(eff_allowed_tools))    args <- c(args, fv("--allowedTools", paste(eff_allowed_tools, collapse = ",")))
+      if (!is.null(opts$max_turns))      args <- c(args, fv("--max-turns", opts$max_turns))
+      if (!is.null(opts$max_budget_usd)) args <- c(args, fv("--max-budget-usd", opts$max_budget_usd))
+      if (length(opts$disallowed_tools)) args <- c(args, fv("--disallowedTools", paste(opts$disallowed_tools, collapse = ",")))
+      if (!is.null(opts$task_budget))    args <- c(args, fv("--task-budget", opts$task_budget[["total"]]))
+      if (!is.null(opts$model))          args <- c(args, fv("--model", opts$model))
+      if (!is.null(opts$fallback_model)) args <- c(args, fv("--fallback-model", opts$fallback_model))
+      if (length(opts$betas))            args <- c(args, fv("--betas", paste(opts$betas, collapse = ",")))
       if (!is.null(opts$permission_prompt_tool_name)) {
-        args <- c(args, "--permission-prompt-tool", opts$permission_prompt_tool_name)
+        args <- c(args, fv("--permission-prompt-tool", opts$permission_prompt_tool_name))
       }
-      if (!is.null(opts$permission_mode)) args <- c(args, "--permission-mode", opts$permission_mode)
+      if (!is.null(opts$permission_mode)) args <- c(args, fv("--permission-mode", opts$permission_mode))
       if (isTRUE(opts$continue_conversation)) args <- c(args, "--continue")
       # Single `=`-joined tokens so a dash-leading value can never be parsed as
       # a separate CLI flag (Python SDK v0.2.121).
-      if (!is.null(opts$resume)     && nzchar(opts$resume))     args <- c(args, paste0("--resume=", opts$resume))
-      if (!is.null(opts$session_id) && nzchar(opts$session_id)) args <- c(args, paste0("--session-id=", opts$session_id))
+      if (!is.null(opts$resume)     && nzchar(opts$resume))     args <- c(args, fv("--resume", opts$resume))
+      if (!is.null(opts$session_id) && nzchar(opts$session_id)) args <- c(args, fv("--session-id", opts$session_id))
       # Python SDK v0.2.137: fork at an earlier transcript entry / guard dropped turn.
       if (!is.null(opts$resume_session_at) && nzchar(opts$resume_session_at)) {
-        args <- c(args, paste0("--resume-session-at=", opts$resume_session_at))
+        args <- c(args, fv("--resume-session-at", opts$resume_session_at))
       }
       # An explicit empty guard is still sent so the CLI rejects it instead of
       # silently resuming unvalidated (matches Python `is not None`).
       if (!is.null(opts$resume_drops_turn)) {
-        args <- c(args, paste0("--resume-drops-turn=", opts$resume_drops_turn))
+        args <- c(args, fv("--resume-drops-turn", opts$resume_drops_turn))
       }
 
-      # settings / sandbox
+      # settings / sandbox. Two arguments: the CLI reads `--settings=<path>`
+      # differently from older builds, so a dash-leading path gets `./`.
       settings_val <- private$build_settings_value()
-      if (!is.null(settings_val)) args <- c(args, "--settings", settings_val)
+      if (!is.null(settings_val) && nzchar(settings_val)) {
+        settings_arg <- .argument_text("--settings", settings_val)
+        if (startsWith(settings_arg, "-")) settings_arg <- paste0("./", settings_arg)
+        args <- c(args, "--settings", settings_arg)
+      }
 
       # add_dirs
-      for (d in opts$add_dirs) args <- c(args, "--add-dir", as.character(d))
+      for (d in opts$add_dirs) args <- c(args, fv("--add-dir", d))
 
       # mcp_servers
       if (length(opts$mcp_servers) > 0L) {
@@ -865,41 +886,42 @@ SubprocessCLITransport <- R6::R6Class(
             }
           }
           if (length(servers_for_cli)) {
+            # JSON always starts with "{", so two arguments are safe.
             args <- c(args, "--mcp-config",
                       jsonlite::toJSON(list(mcpServers = servers_for_cli),
                                        auto_unbox = TRUE))
           }
         } else {
-          args <- c(args, "--mcp-config", as.character(opts$mcp_servers))
+          args <- c(args, .flag_and_value("--mcp-config", as.character(opts$mcp_servers)))
         }
       }
 
       if (isTRUE(opts$include_partial_messages)) args <- c(args, "--include-partial-messages")
       if (isTRUE(opts$fork_session))             args <- c(args, "--fork-session")
-      if (!is.null(eff_setting_sources))        args <- c(args, "--setting-sources",
-                                                            paste(eff_setting_sources, collapse = ","))
+      if (!is.null(eff_setting_sources))        args <- c(args, fv("--setting-sources",
+                                                            paste(eff_setting_sources, collapse = ",")))
       if (isTRUE(opts$strict_mcp_config))       args <- c(args, "--strict-mcp-config")
       if (isTRUE(opts$include_hook_events))     args <- c(args, "--include-hook-events")
 
       # plugins
       for (plug in opts$plugins) {
         if (identical(plug[["type"]], "local")) {
-          args <- c(args, "--plugin-dir", plug[["path"]])
+          args <- c(args, fv("--plugin-dir", plug[["path"]]))
         }
       }
 
-      # extra_args
+      # extra_args. With sandbox set, extra_args$settings was merged into the
+      # --settings value above; a second --settings flag would replace it.
       for (nm in names(opts$extra_args)) {
+        if (identical(nm, "settings") && !is.null(opts$sandbox)) next
         val <- opts$extra_args[[nm]]
         flag <- if (startsWith(nm, "--")) nm else paste0("--", nm)
         if (is.null(val)) {
           args <- c(args, flag)
-        } else if (startsWith(as.character(val)[[1L]], "-")) {
+        } else {
           # A dash-leading value is not bound to an optional-value flag in the
           # two-token form; the equals form always binds (Python SDK v0.2.124).
-          args <- c(args, paste0(flag, "=", as.character(val)[[1L]]))
-        } else {
-          args <- c(args, flag, as.character(val))
+          args <- c(args, .flag_and_value(flag, val))
         }
       }
 
@@ -907,28 +929,28 @@ SubprocessCLITransport <- R6::R6Class(
       if (!is.null(opts$thinking)) {
         t <- opts$thinking
         if (identical(t[["type"]], "adaptive")) {
-          args <- c(args, "--thinking", "adaptive")
+          args <- c(args, fv("--thinking", "adaptive"))
         } else if (identical(t[["type"]], "enabled")) {
-          args <- c(args, "--max-thinking-tokens", as.character(t[["budget_tokens"]]))
+          args <- c(args, fv("--max-thinking-tokens", t[["budget_tokens"]]))
         } else if (identical(t[["type"]], "disabled")) {
-          args <- c(args, "--thinking", "disabled")
+          args <- c(args, fv("--thinking", "disabled"))
         }
         if (!identical(t[["type"]], "disabled") && !is.null(t[["display"]])) {
-          args <- c(args, "--thinking-display", t[["display"]])
+          args <- c(args, fv("--thinking-display", t[["display"]]))
         }
       } else if (!is.null(opts$max_thinking_tokens)) {
-        args <- c(args, "--max-thinking-tokens", as.character(opts$max_thinking_tokens))
+        args <- c(args, fv("--max-thinking-tokens", opts$max_thinking_tokens))
       }
 
-      if (!is.null(opts$effort)) args <- c(args, "--effort", opts$effort)
+      if (!is.null(opts$effort)) args <- c(args, fv("--effort", opts$effort))
 
       # output_format / json schema
       if (!is.null(opts$output_format) && is.list(opts$output_format) &&
           identical(opts$output_format[["type"]], "json_schema")) {
         schema <- opts$output_format[["schema"]]
         if (!is.null(schema)) {
-          args <- c(args, "--json-schema",
-                    jsonlite::toJSON(schema, auto_unbox = TRUE))
+          args <- c(args, fv("--json-schema",
+                             as.character(jsonlite::toJSON(schema, auto_unbox = TRUE))))
         }
       }
 
@@ -938,32 +960,56 @@ SubprocessCLITransport <- R6::R6Class(
       args
     },
 
-    # Merge sandbox into settings (mirrors _build_settings_value)
+    # Build the --settings value, merging the sandbox option into the
+    # settings' sandbox block (mirrors _build_settings_value, Python SDK #1500).
+    # Settings that can't be loaded raise: launching without them would drop
+    # the caller's permission rules and hooks.
     build_settings_value = function() {
       opts <- private$options
-      has_settings <- !is.null(opts$settings)
-      has_sandbox  <- !is.null(opts$sandbox)
+      settings <- opts$settings
+      if (is.null(opts$sandbox)) return(settings)
+      if (is.null(settings)) settings <- opts$extra_args[["settings"]]
 
-      if (!has_settings && !has_sandbox) return(NULL)
-      if (has_settings && !has_sandbox)  return(opts$settings)
-
-      settings_obj <- list()
-      if (has_settings) {
-        s <- trimws(opts$settings)
-        if (startsWith(s, "{") && endsWith(s, "}")) {
-          settings_obj <- tryCatch(
-            jsonlite::fromJSON(s, simplifyVector = FALSE),
-            error = function(e) list()
-          )
-        } else if (file.exists(s)) {
-          settings_obj <- tryCatch(
-            jsonlite::fromJSON(s, simplifyVector = FALSE),
-            error = function(e) list()
-          )
-        }
+      fail <- function(detail) {
+        claude_cli_connection_error(paste0("Failed to load settings: ", detail))
       }
-      if (has_sandbox) settings_obj[["sandbox"]] <- opts$sandbox
-      jsonlite::toJSON(settings_obj, auto_unbox = TRUE)
+      settings_obj <- list()
+      if (!is.null(settings)) {
+        s <- trimws(as.character(settings)[[1L]])
+        inline <- startsWith(s, "{") && endsWith(s, "}")
+        text <- s
+        if (!inline) {
+          # A file path, read as the CLI does: relative to its cwd, with or
+          # without a BOM.
+          path <- s
+          if (!grepl("^(/|~|[A-Za-z]:)", path)) {
+            path <- file.path(opts$cwd %||% getwd(), path)
+          }
+          text <- tryCatch(
+            paste(readLines(path, encoding = "UTF-8", warn = FALSE), collapse = "\n"),
+            error = function(e) NULL, warning = function(w) NULL
+          )
+          if (is.null(text)) {
+            # Probably malformed inline JSON, which can hold secrets: leave it out.
+            if (grepl("{", s, fixed = TRUE)) fail("No such file or directory")
+            fail(paste0("cannot read '", s, "'"))
+          }
+          text <- sub("^\ufeff", "", text)
+        }
+        parsed <- tryCatch(jsonlite::fromJSON(text, simplifyVector = FALSE),
+                           error = function(e) e)
+        if (inherits(parsed, "error")) {
+          if (inline) fail("the inline JSON is not valid")
+          fail(paste0("'", s, "' is not valid JSON"))
+        }
+        if (!.is_json_object(parsed)) {
+          fail(if (inline) "settings must be a JSON object"
+               else paste0("'", s, "' must contain a JSON object"))
+        }
+        settings_obj <- parsed
+      }
+      settings_obj[["sandbox"]] <- .merge_sandbox_settings(settings_obj[["sandbox"]], opts$sandbox)
+      as.character(jsonlite::toJSON(settings_obj, auto_unbox = TRUE, null = "null"))
     },
 
     # -----------------------------------------------------------------------
@@ -1040,6 +1086,11 @@ SubprocessCLITransport <- R6::R6Class(
       if (!is.null(snapshot))       init_req_body[["systemPromptSnapshot"]]   <- snapshot
       if (isTRUE(private$options$forward_subagent_text)) {
         init_req_body[["forwardSubagentText"]] <- TRUE
+      }
+      # Python SDK #1626: send tool calls auto mode cannot check to the
+      # permission callback instead of refusing them (Claude Code >= 2.1.339).
+      if (isTRUE(private$options$ask_when_auto_mode_cannot_check)) {
+        init_req_body[["askWhenAutoModeCannotCheck"]] <- TRUE
       }
       init_req_body
     },
@@ -1155,7 +1206,8 @@ SubprocessCLITransport <- R6::R6Class(
           decision_reason = request[["decision_reason"]],
           title           = request[["title"]],
           display_name    = request[["display_name"]],
-          description     = request[["description"]]
+          description     = request[["description"]],
+          auto_mode_unchecked = isTRUE(request[["auto_mode_unchecked"]])
         ))
       }
 
@@ -1221,7 +1273,8 @@ SubprocessCLITransport <- R6::R6Class(
           decision_reason = request[["decision_reason"]],
           title           = request[["title"]],
           display_name    = request[["display_name"]],
-          description     = request[["description"]]
+          description     = request[["description"]],
+          auto_mode_unchecked = isTRUE(request[["auto_mode_unchecked"]])
         )
         result <- private$options$can_use_tool(
           request[["tool_name"]],
@@ -1240,7 +1293,8 @@ SubprocessCLITransport <- R6::R6Class(
           }
           return(resp)
         } else {
-          resp <- list(behavior = "deny", message = result$message %||% "")
+          resp <- list(behavior = "deny",
+                       message = .deny_message(result$message, request[["tool_name"]]))
           if (isTRUE(result$interrupt)) resp[["interrupt"]] <- TRUE
           return(resp)
         }

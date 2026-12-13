@@ -124,30 +124,29 @@ test_that("strict_mcp_config / include_hook_events produce flags", {
 
 test_that("skills='all' injects Skill tool + defaults setting-sources", {
   args <- build_args(ClaudeAgentOptions(skills = "all"))
-  i <- which(args == "--allowedTools")
-  expect_true(length(i) == 1L && grepl("Skill", args[i + 1L], fixed = TRUE))
-  j <- which(args == "--setting-sources")
-  expect_true(length(j) == 1L && args[j + 1L] == "user,project")
+  # Option values are single --flag=value arguments (Python SDK #1501).
+  allowed <- grep("^--allowedTools=", args, value = TRUE)
+  expect_true(length(allowed) == 1L && grepl("Skill", allowed, fixed = TRUE))
+  expect_true("--setting-sources=user,project" %in% args)
 })
 
 test_that("skills=list injects Skill(name) patterns", {
   args <- build_args(ClaudeAgentOptions(skills = c("pdf", "excel")))
-  i <- which(args == "--allowedTools")
-  expect_true(grepl("Skill(pdf)", args[i + 1L], fixed = TRUE))
-  expect_true(grepl("Skill(excel)", args[i + 1L], fixed = TRUE))
+  allowed <- grep("^--allowedTools=", args, value = TRUE)
+  expect_true(grepl("Skill(pdf)", allowed, fixed = TRUE))
+  expect_true(grepl("Skill(excel)", allowed, fixed = TRUE))
 })
 
 test_that("thinking display emits --thinking-display", {
   args <- build_args(ClaudeAgentOptions(
     thinking = ThinkingConfigEnabled(budget_tokens = 5000L, display = "summarized")
   ))
-  k <- which(args == "--thinking-display")
-  expect_true(length(k) == 1L && args[k + 1L] == "summarized")
+  expect_true("--thinking-display=summarized" %in% args)
 })
 
 test_that("thinking disabled never emits --thinking-display", {
   args <- build_args(ClaudeAgentOptions(thinking = ThinkingConfigDisabled()))
-  expect_false("--thinking-display" %in% args)
+  expect_false(any(startsWith(args, "--thinking-display")))
 })
 
 # ---------------------------------------------------------------------------

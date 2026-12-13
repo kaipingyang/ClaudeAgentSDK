@@ -5,6 +5,8 @@
 
 R SDK for Claude Agent. Mirrors the [Python SDK](https://github.com/anthropics/claude-agent-sdk-python) with idiomatic R internals. See the [Claude Agent SDK documentation](https://code.claude.com/docs/en/agent-sdk/overview) for more information.
 
+Aligned with Python `claude-agent-sdk` 0.2.193.
+
 ## Installation
 
 ```r

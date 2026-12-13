@@ -1,7 +1,3 @@
-skip_if_no_claude <- function() {
-  tryCatch(find_claude(), error = function(e) skip("Claude Code CLI not found"))
-}
-
 test_that("claude_run returns ClaudeRunResult structure", {
   skip_if_no_claude()
   result <- claude_run(

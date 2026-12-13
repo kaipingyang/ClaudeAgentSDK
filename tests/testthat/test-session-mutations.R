@@ -49,7 +49,7 @@ test_that("rename_session appends custom-title entry", {
 
   # We need the file to live inside a sanitised project dir so
   # .find_session_file() can locate it via .find_project_dir()
-  proj  <- ClaudeAgentSDK:::.sanitize_path(tmp)
+  proj  <- ClaudeAgentSDK:::.sanitize_path(ClaudeAgentSDK:::.canonicalize_path(tmp))
   pdir  <- file.path(ClaudeAgentSDK:::.get_projects_dir(), proj)
   dir.create(pdir, recursive = TRUE, showWarnings = FALSE)
   on.exit(unlink(pdir, recursive = TRUE), add = TRUE)
@@ -79,7 +79,7 @@ test_that("rename_session rejects invalid UUID", {
 test_that("tag_session appends tag entry", {
   tmp  <- tempdir()
   sid  <- ClaudeAgentSDK:::.generate_uuid_v4()
-  proj <- ClaudeAgentSDK:::.sanitize_path(tmp)
+  proj <- ClaudeAgentSDK:::.sanitize_path(ClaudeAgentSDK:::.canonicalize_path(tmp))
   pdir <- file.path(ClaudeAgentSDK:::.get_projects_dir(), proj)
   dir.create(pdir, recursive = TRUE, showWarnings = FALSE)
   on.exit(unlink(pdir, recursive = TRUE), add = TRUE)
@@ -100,7 +100,7 @@ test_that("tag_session appends tag entry", {
 test_that("tag_session with NULL clears the tag (empty string)", {
   tmp  <- tempdir()
   sid  <- ClaudeAgentSDK:::.generate_uuid_v4()
-  proj <- ClaudeAgentSDK:::.sanitize_path(tmp)
+  proj <- ClaudeAgentSDK:::.sanitize_path(ClaudeAgentSDK:::.canonicalize_path(tmp))
   pdir <- file.path(ClaudeAgentSDK:::.get_projects_dir(), proj)
   dir.create(pdir, recursive = TRUE, showWarnings = FALSE)
   on.exit(unlink(pdir, recursive = TRUE), add = TRUE)
@@ -123,7 +123,7 @@ test_that("tag_session with NULL clears the tag (empty string)", {
 test_that("delete_session removes the JSONL file", {
   tmp  <- tempdir()
   sid  <- ClaudeAgentSDK:::.generate_uuid_v4()
-  proj <- ClaudeAgentSDK:::.sanitize_path(tmp)
+  proj <- ClaudeAgentSDK:::.sanitize_path(ClaudeAgentSDK:::.canonicalize_path(tmp))
   pdir <- file.path(ClaudeAgentSDK:::.get_projects_dir(), proj)
   dir.create(pdir, recursive = TRUE, showWarnings = FALSE)
   on.exit(unlink(pdir, recursive = TRUE), add = TRUE)
@@ -153,7 +153,7 @@ test_that("delete_session rejects invalid UUID", {
 test_that("fork_session creates a new JSONL with remapped UUIDs", {
   tmp  <- tempdir()
   sid  <- ClaudeAgentSDK:::.generate_uuid_v4()
-  proj <- ClaudeAgentSDK:::.sanitize_path(tmp)
+  proj <- ClaudeAgentSDK:::.sanitize_path(ClaudeAgentSDK:::.canonicalize_path(tmp))
   pdir <- file.path(ClaudeAgentSDK:::.get_projects_dir(), proj)
   dir.create(pdir, recursive = TRUE, showWarnings = FALSE)
   on.exit(unlink(pdir, recursive = TRUE), add = TRUE)
@@ -193,7 +193,7 @@ test_that("fork_session creates a new JSONL with remapped UUIDs", {
 test_that("fork_session respects up_to_message_id", {
   tmp  <- tempdir()
   sid  <- ClaudeAgentSDK:::.generate_uuid_v4()
-  proj <- ClaudeAgentSDK:::.sanitize_path(tmp)
+  proj <- ClaudeAgentSDK:::.sanitize_path(ClaudeAgentSDK:::.canonicalize_path(tmp))
   pdir <- file.path(ClaudeAgentSDK:::.get_projects_dir(), proj)
   dir.create(pdir, recursive = TRUE, showWarnings = FALSE)
   on.exit(unlink(pdir, recursive = TRUE), add = TRUE)
@@ -222,7 +222,7 @@ test_that("fork_session respects up_to_message_id", {
 test_that("fork_session accepts custom title", {
   tmp  <- tempdir()
   sid  <- ClaudeAgentSDK:::.generate_uuid_v4()
-  proj <- ClaudeAgentSDK:::.sanitize_path(tmp)
+  proj <- ClaudeAgentSDK:::.sanitize_path(ClaudeAgentSDK:::.canonicalize_path(tmp))
   pdir <- file.path(ClaudeAgentSDK:::.get_projects_dir(), proj)
   dir.create(pdir, recursive = TRUE, showWarnings = FALSE)
   on.exit(unlink(pdir, recursive = TRUE), add = TRUE)
@@ -278,4 +278,11 @@ test_that(".sanitize_unicode_tag applies NFKC normalisation", {
   } else {
     skip("stringi not available")
   }
+})
+
+test_that("tests never resolve Claude Code data under the user's home (CRAN policy)", {
+  config <- normalizePath(ClaudeAgentSDK:::.get_claude_config_dir(), mustWork = FALSE)
+  home <- normalizePath(path.expand("~"), mustWork = FALSE)
+  expect_false(startsWith(config, file.path(home, ".claude")))
+  expect_true(startsWith(normalizePath(ClaudeAgentSDK:::.get_projects_dir(), mustWork = FALSE), config))
 })

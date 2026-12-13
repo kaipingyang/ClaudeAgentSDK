@@ -23,6 +23,7 @@ client$disconnect()
 
 \examples{
 \dontrun{
+# Not run: needs an installed, logged-in Claude Code CLI and calls the model.
 # Multi-turn conversation
 client <- ClaudeSDKClient$new(ClaudeAgentOptions(max_turns = 3L))
 client$connect()
@@ -43,6 +44,7 @@ client$disconnect()
 ## ------------------------------------------------
 
 \dontrun{
+# Not run: needs an installed, logged-in Claude Code CLI and calls the model.
 # Allow once (no rule written)
 client$approve_tool(rid)
 
@@ -362,7 +364,8 @@ making them permanent for future tool calls.}
   }
   \subsection{Examples}{
     \if{html}{\out{<div class="r example copy">}}
-    \preformatted{# Allow once (no rule written)
+    \preformatted{# Not run: needs an installed, logged-in Claude Code CLI and calls the model.
+# Allow once (no rule written)
 client$approve_tool(rid)
 
 # Allow and persist rule to project settings
@@ -397,7 +400,8 @@ client$approve_tool(rid, updated_permissions = list(
     \describe{
       \item{\code{request_id}}{Character. The \code{request_id} from the
 \code{PermissionRequestMessage}.}
-      \item{\code{message}}{Character. Reason for denial (default \code{"Denied by user"}).}
+      \item{\code{message}}{Character. Reason for denial (default \code{"Denied by user"}).
+A blank message is replaced by a sentence naming the tool.}
       \item{\code{interrupt}}{Logical. If \code{TRUE}, ask the CLI to interrupt the
 running task entirely after denying (default \code{FALSE}).}
     }

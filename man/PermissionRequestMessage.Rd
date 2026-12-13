@@ -15,7 +15,8 @@ PermissionRequestMessage(
   decision_reason = NULL,
   title = NULL,
   display_name = NULL,
-  description = NULL
+  description = NULL,
+  auto_mode_unchecked = FALSE
 )
 }
 \arguments{
@@ -40,6 +41,9 @@ PermissionRequestMessage(
 \item{display_name}{Character or NULL. Short noun phrase for the action.}
 
 \item{description}{Character or NULL. Subtitle for the permission UI.}
+
+\item{auto_mode_unchecked}{Logical. \code{TRUE} when auto mode's safety check
+did not run for this call (see \code{\link[=ToolPermissionContext]{ToolPermissionContext()}}).}
 }
 \value{
 Object of class \code{PermissionRequestMessage}.

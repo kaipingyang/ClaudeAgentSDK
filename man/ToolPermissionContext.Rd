@@ -13,7 +13,8 @@ ToolPermissionContext(
   decision_reason = NULL,
   title = NULL,
   display_name = NULL,
-  description = NULL
+  description = NULL,
+  auto_mode_unchecked = FALSE
 )
 }
 \arguments{
@@ -39,6 +40,12 @@ request was triggered (e.g. a PreToolUse hook's \code{permissionDecisionReason})
 
 \item{description}{Character or NULL. Human-readable subtitle for the
 permission UI.}
+
+\item{auto_mode_unchecked}{Logical. \code{TRUE} when auto mode's safety check
+did not run for this call, so a person should see it; \code{decision_reason}
+has the sentence to show. An allow covers this call only: the CLI drops
+any \code{updated_permissions} returned with it. See
+\code{ask_when_auto_mode_cannot_check} in \code{\link[=ClaudeAgentOptions]{ClaudeAgentOptions()}}.}
 }
 \value{
 Object of class \code{ToolPermissionContext}.

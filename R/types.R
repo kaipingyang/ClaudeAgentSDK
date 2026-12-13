@@ -671,6 +671,8 @@ PermissionResultDeny <- function(message = "", interrupt = FALSE) {
 #' @param title Character or NULL. Full permission prompt sentence.
 #' @param display_name Character or NULL. Short noun phrase for the action.
 #' @param description Character or NULL. Subtitle for the permission UI.
+#' @param auto_mode_unchecked Logical. `TRUE` when auto mode's safety check
+#'   did not run for this call (see [ToolPermissionContext()]).
 #' @return Object of class `PermissionRequestMessage`.
 #' @examples
 #' msg <- PermissionRequestMessage(
@@ -690,7 +692,8 @@ PermissionRequestMessage <- function(request_id,
                                      decision_reason = NULL,
                                      title           = NULL,
                                      display_name    = NULL,
-                                     description     = NULL) {
+                                     description     = NULL,
+                                     auto_mode_unchecked = FALSE) {
   .new_obj(
     list(
       request_id      = request_id,
@@ -703,7 +706,8 @@ PermissionRequestMessage <- function(request_id,
       decision_reason = decision_reason,
       title           = title,
       display_name    = display_name,
-      description     = description
+      description     = description,
+      auto_mode_unchecked = isTRUE(auto_mode_unchecked)
     ),
     "PermissionRequestMessage"
   )
@@ -1731,6 +1735,11 @@ ForkSessionResult <- function(session_id) {
 #'   (e.g. "Read file"), suitable for button labels.
 #' @param description Character or NULL. Human-readable subtitle for the
 #'   permission UI.
+#' @param auto_mode_unchecked Logical. `TRUE` when auto mode's safety check
+#'   did not run for this call, so a person should see it; `decision_reason`
+#'   has the sentence to show. An allow covers this call only: the CLI drops
+#'   any `updated_permissions` returned with it. See
+#'   `ask_when_auto_mode_cannot_check` in [ClaudeAgentOptions()].
 #' @return Object of class `ToolPermissionContext`.
 #' @export
 ToolPermissionContext <- function(suggestions     = list(),
@@ -1741,7 +1750,8 @@ ToolPermissionContext <- function(suggestions     = list(),
                                    decision_reason = NULL,
                                    title           = NULL,
                                    display_name    = NULL,
-                                   description     = NULL) {
+                                   description     = NULL,
+                                   auto_mode_unchecked = FALSE) {
   .new_obj(list(
     signal          = signal,
     suggestions     = suggestions,
@@ -1751,7 +1761,8 @@ ToolPermissionContext <- function(suggestions     = list(),
     decision_reason = decision_reason,
     title           = title,
     display_name    = display_name,
-    description     = description
+    description     = description,
+    auto_mode_unchecked = isTRUE(auto_mode_unchecked)
   ), "ToolPermissionContext")
 }
 

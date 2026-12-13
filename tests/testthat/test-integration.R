@@ -5,10 +5,6 @@
 # helpers
 # ---------------------------------------------------------------------------
 
-skip_if_no_claude <- function() {
-  tryCatch(find_claude(), error = function(e) skip("Claude Code CLI not found"))
-}
-
 skip_if_no_sessions <- function() {
   sessions <- tryCatch(list_sessions(), error = function(e) list())
   if (length(sessions) == 0L) skip("No Claude sessions found in ~/.claude/projects/")

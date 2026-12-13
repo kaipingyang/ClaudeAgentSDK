@@ -75,6 +75,7 @@ entry$command # path to Rscript
 
 # Use in ClaudeAgentOptions
 \dontrun{
+# Not run: needs an installed, logged-in Claude Code CLI and calls the model.
 opts <- ClaudeAgentOptions(
   mcp_servers   = list(my_tools = r_mcp_server("my_tools.R")),
   allowed_tools = "mcp__my_tools__add"

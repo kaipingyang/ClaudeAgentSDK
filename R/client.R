@@ -26,6 +26,7 @@ NULL
 #'
 #' @examples
 #' \dontrun{
+#' # Not run: needs an installed, logged-in Claude Code CLI and calls the model.
 #' # Multi-turn conversation
 #' client <- ClaudeSDKClient$new(ClaudeAgentOptions(max_turns = 3L))
 #' client$connect()
@@ -328,6 +329,7 @@ ClaudeSDKClient <- R6::R6Class(
     #'   making them permanent for future tool calls.
     #' @examples
     #' \dontrun{
+#' # Not run: needs an installed, logged-in Claude Code CLI and calls the model.
     #' # Allow once (no rule written)
     #' client$approve_tool(rid)
     #'
@@ -364,6 +366,7 @@ ClaudeSDKClient <- R6::R6Class(
     #' @param request_id Character. The `request_id` from the
     #'   `PermissionRequestMessage`.
     #' @param message Character. Reason for denial (default `"Denied by user"`).
+    #'   A blank message is replaced by a sentence naming the tool.
     #' @param interrupt Logical. If `TRUE`, ask the CLI to interrupt the
     #'   running task entirely after denying (default `FALSE`).
     deny_tool = function(request_id, message = "Denied by user",
@@ -373,7 +376,8 @@ ClaudeSDKClient <- R6::R6Class(
       if (is.null(pending)) {
         stop("No pending permission request with id: ", request_id, call. = FALSE)
       }
-      resp <- list(behavior = "deny", message = message)
+      resp <- list(behavior = "deny",
+                   message = .deny_message(message, pending[["tool_name"]]))
       if (isTRUE(interrupt)) resp[["interrupt"]] <- TRUE
       private$transport$resolve_pending_permission(request_id, resp)
       invisible(self)

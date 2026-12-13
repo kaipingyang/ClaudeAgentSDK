@@ -34,7 +34,7 @@ test_that("unsafe skill names are rejected before building --allowedTools", {
                  info = name)
   }
   args <- build_args(ClaudeAgentOptions(skills = c("pdf", "plugin:review")))
-  allowed <- args[which(args == "--allowedTools") + 1L]
+  allowed <- sub("^--allowedTools=", "", grep("^--allowedTools=", args, value = TRUE))
   expect_match(allowed, "Skill(pdf)", fixed = TRUE)
   expect_match(allowed, "Skill(plugin:review)", fixed = TRUE)
   expect_silent(build_args(ClaudeAgentOptions(skills = "all")))

@@ -30,6 +30,7 @@ generator is exhausted.  For a simpler synchronous API see \code{\link[=claude_r
 }
 \examples{
 \dontrun{
+# Not run: needs an installed, logged-in Claude Code CLI and calls the model.
 gen <- claude_query("What is 2 + 2?", ClaudeAgentOptions(max_turns = 1L))
 coro::loop(for (msg in gen) {
   if (inherits(msg, "AssistantMessage")) {

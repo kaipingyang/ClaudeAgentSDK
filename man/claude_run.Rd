@@ -32,6 +32,7 @@ async for msg in query(prompt, options): messages.append(msg)
 }
 \examples{
 \dontrun{
+# Not run: needs an installed, logged-in Claude Code CLI and calls the model.
 # Simple one-shot query
 result <- claude_run("What is 2 + 2?", max_turns = 1L)
 cat(result$result$result, "\n")
