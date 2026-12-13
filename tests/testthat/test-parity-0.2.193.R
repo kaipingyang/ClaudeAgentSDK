@@ -232,8 +232,14 @@ test_that("long-path fallback only returns a directory whose sessions record the
   prefix <- substr(ClaudeAgentSDK:::.sanitize_path(long_a), 1L, 200L)
   dir_b <- file.path(projects, paste0(prefix, "-aaaa"))
   dir_a <- file.path(projects, paste0(prefix, "-zzzz"))
-  dir.create(dir_b, recursive = TRUE)
-  dir.create(dir_a, recursive = TRUE)
+  dir.create(dir_b, recursive = TRUE, showWarnings = FALSE)
+  dir.create(dir_a, recursive = TRUE, showWarnings = FALSE)
+  # The project folders are about 220 characters deep; on Windows that can
+  # exceed the path length limit, so skip where such files cannot be written.
+  probe <- file.path(dir_a, "probe")
+  skip_if_not(isTRUE(suppressWarnings(file.create(probe))),
+              "cannot create files under a long path on this system")
+  unlink(probe)
   writeLines(jsonlite::toJSON(list(type = "user", cwd = long_b), auto_unbox = TRUE),
              file.path(dir_b, "s1.jsonl"))
   writeLines(c(

@@ -2,8 +2,10 @@ test_that("version check is cached by normalized CLI identity", {
   cli <- tempfile("claude-version-cli-")
   alias <- tempfile("claude-version-alias-")
   writeBin(charToRaw("fake-cli"), cli)
-  expect_true(file.symlink(cli, alias))
   on.exit(unlink(c(alias, cli)), add = TRUE)
+  # Windows only allows symbolic links with extra privileges.
+  skip_if_not(isTRUE(suppressWarnings(file.symlink(cli, alias))),
+              "symbolic links cannot be created on this system")
 
   cache <- new.env(parent = emptyenv())
   calls <- character()

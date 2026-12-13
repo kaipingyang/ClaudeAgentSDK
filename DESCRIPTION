@@ -1,15 +1,15 @@
 Package: ClaudeAgentSDK
 Title: Agent SDK for 'Claude Code'
-Version: 0.3.0
+Version: 0.3.1
 Authors@R: person("Kaiping", "Yang", role = c("aut", "cre"),
                   email = "1260146556@qq.com")
-Description: Provides an R interface to the 'Claude Code' command-line tool,
-    spawning it as a 'subprocess' and communicating via newline-delimited
-    'JSON' stream protocol with full bidirectional control (permission requests,
-    hooks, interrupt). Supports multi-turn conversations, streaming output,
-    'Shiny' integration, and session management. Mirrors the Python
-    'claude-agent-sdk' package. Unofficial community port, not affiliated with
-    or endorsed by Anthropic.
+Description: A software development kit (SDK) for building agents in R on top
+    of the 'Claude Code' command-line tool. Spawns the tool as a 'subprocess'
+    and communicates with it via a newline-delimited 'JSON' stream protocol
+    with full bidirectional control (permission requests, hooks, interrupt).
+    Supports multi-turn conversations, streaming output, 'Shiny' integration,
+    and session management. Mirrors the Python 'claude-agent-sdk' package.
+    Unofficial community port, not affiliated with or endorsed by Anthropic.
 License: MIT + file LICENSE
 Language: en-US
 URL: https://kaipingyang.github.io/ClaudeAgentSDK/, https://github.com/kaipingyang/ClaudeAgentSDK
