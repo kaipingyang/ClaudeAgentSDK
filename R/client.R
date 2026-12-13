@@ -26,6 +26,7 @@ NULL
 #'
 #' @examples
 #' \dontrun{
+#' # Not run: needs an installed, logged-in Claude Code CLI and calls the model.
 #' # Multi-turn conversation
 #' client <- ClaudeSDKClient$new(ClaudeAgentOptions(max_turns = 3L))
 #' client$connect()
@@ -328,6 +329,7 @@ ClaudeSDKClient <- R6::R6Class(
     #'   making them permanent for future tool calls.
     #' @examples
     #' \dontrun{
+#' # Not run: needs an installed, logged-in Claude Code CLI and calls the model.
     #' # Allow once (no rule written)
     #' client$approve_tool(rid)
     #'

@@ -1,5 +1,19 @@
 # Changelog
 
+# ClaudeAgentSDK 0.3.0
+
+First CRAN release candidate since 0.2.0. Collects 0.2.1 to 0.2.5.9004 below.
+
+### CRAN preparation
+- The examples of `rename_session()`, `tag_session()`, `delete_session()` and
+  `fork_session()` run again: they build a throwaway Claude config folder under
+  `tempdir()` (`CLAUDE_CONFIG_DIR`), so they never touch `~/.claude`.
+- `find_claude()`'s example runs when a `claude` binary is on the `PATH`.
+- The remaining `\dontrun{}` examples (they start the Claude Code CLI and call the
+  model) say so in a comment.
+- Title is now "Agent SDK for 'Claude Code'". `knitr` and `rmarkdown` left
+  `Suggests` (the package ships no vignettes).
+
 # ClaudeAgentSDK 0.2.5.9004
 
 ### CRAN policy: nothing writes to the user's home

@@ -90,6 +90,7 @@ sdk_mcp_tool <- function(name, description, input_schema, handler,
 #' )
 #' server <- create_sdk_mcp_server("calc", version = "1.0.0", tools = list(add))
 #' \dontrun{
+#' # Not run: needs an installed, logged-in Claude Code CLI and calls the model.
 #' opts <- ClaudeAgentOptions(
 #'   mcp_servers   = list(calc = server),
 #'   allowed_tools = "mcp__calc__add"

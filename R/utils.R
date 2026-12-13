@@ -28,12 +28,12 @@ MINIMUM_CLAUDE_CODE_VERSION <- "2.0.0"
 #'   returned directly (skipping the search).
 #' @return Character. Absolute path to the `claude` binary.
 #' @examples
-#' \dontrun{
+#' if (nzchar(Sys.which("claude"))) {
 #' path <- find_claude()
 #' cat("CLI found at:", path, "\n")
 #'
-#' # Validate a custom path
-#' path2 <- find_claude("/usr/local/bin/claude")
+#' # An explicit path is checked and returned as is
+#' find_claude(path)
 #' }
 #' @export
 find_claude <- function(cli_path = NULL) {
@@ -448,6 +448,7 @@ list_skills <- function(cwd = getwd()) {
 #'
 #' # Use in ClaudeAgentOptions
 #' \dontrun{
+#' # Not run: needs an installed, logged-in Claude Code CLI and calls the model.
 #' opts <- ClaudeAgentOptions(
 #'   mcp_servers   = list(my_tools = r_mcp_server("my_tools.R")),
 #'   allowed_tools = "mcp__my_tools__add"

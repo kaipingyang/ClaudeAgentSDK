@@ -18,11 +18,11 @@ Searches common install locations and the system PATH.  Raises
 \code{claude_error_cli_not_found} if the binary cannot be found.
 }
 \examples{
-\dontrun{
+if (nzchar(Sys.which("claude"))) {
 path <- find_claude()
 cat("CLI found at:", path, "\n")
 
-# Validate a custom path
-path2 <- find_claude("/usr/local/bin/claude")
+# An explicit path is checked and returned as is
+find_claude(path)
 }
 }
