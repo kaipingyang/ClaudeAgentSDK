@@ -23,7 +23,9 @@ The earlier review raised two points; both are addressed:
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes
+0 errors | 0 warnings | 1 note
+
+* This is a new submission (the earlier 0.2.0 submission was not accepted).
 
 The offline build machine also reports "checking for future file timestamps ...
 NOTE: unable to verify current time"; it does not occur on connected check
@@ -31,7 +33,11 @@ servers.
 
 ## Test environments
 
-* Linux x86_64 (Ubuntu 22.04), R 4.4.2: `R CMD check --as-cran`
+* Local: Linux x86_64 (Ubuntu 22.04), R 4.4.3: `R CMD check --as-cran`
+* R-hub (GitHub Actions), R-devel (2026-12-11/12):
+  - linux (Ubuntu, R-devel): OK
+  - windows (Windows Server, R-devel UCRT): OK
+  - macos-arm64 (macOS, Apple silicon, R-devel): OK
 
 ## SystemRequirements: Claude Code CLI
 
