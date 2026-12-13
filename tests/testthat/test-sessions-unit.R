@@ -947,6 +947,15 @@ test_that(".get_worktree_paths scopes git discovery to the cwd argument", {
   paths <- ClaudeAgentSDK:::.get_worktree_paths(repo_b)
   normalized <- normalizePath(paths, mustWork = FALSE)
 
-  expect_contains(normalized, normalizePath(repo_b, mustWork = TRUE))
-  expect_false(normalizePath(repo_a, mustWork = TRUE) %in% normalized)
+  # Accept a repository's path in R's form and in git's own form. They are the
+  # same on Linux and macOS; on Windows the temporary folder can sit behind a
+  # junction that git resolves and normalizePath() does not.
+  as_seen <- function(repo) {
+    top <- system2("git", c("-C", shQuote(repo), "rev-parse", "--show-toplevel"),
+                   stdout = TRUE, stderr = FALSE)
+    unique(normalizePath(c(repo, top), mustWork = FALSE))
+  }
+
+  expect_true(any(as_seen(repo_b) %in% normalized))
+  expect_false(any(as_seen(repo_a) %in% normalized))
 })

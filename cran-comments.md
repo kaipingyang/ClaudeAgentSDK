@@ -1,43 +1,41 @@
 ## Resubmission
 
-This is a resubmission of ClaudeAgentSDK (previous submission: 0.2.0, April 2026).
-The earlier review raised two points; both are addressed:
+This is a resubmission. The 0.3.0 submission (13 December 2026) was rejected at
+the incoming pretest because four test expectations failed on Windows. The
+package code is unchanged; only the tests and DESCRIPTION changed:
 
-1. **Writing to `~/.claude`.** No example or test reads or writes the user's home
-   filespace any more:
-   - The test suite points `CLAUDE_CONFIG_DIR` at a directory under `tempdir()`
-     for the whole run (`tests/testthat/setup-isolate-claude-config.R`), and a
-     test checks that the resolved config directory is not under the home folder.
-   - The examples of `rename_session()`, `tag_session()`, `delete_session()` and
-     `fork_session()` build a throwaway config folder under `tempdir()`, run
-     against it, and remove it again.
-   - Tests that start the Claude Code CLI are skipped on CRAN.
-   - The package never downloads or installs the CLI; when it is missing,
-     functions that need it stop with an install hint.
-   The session mutation functions only modify files when a user calls them
-   explicitly; the package never writes anything on load.
+1. `test-parity-0.2.193.R`: the test builds project folders about 220
+   characters deep, which exceeds the Windows path length limit. It now skips
+   when a file cannot be created at that depth.
+2. `test-sessions-unit.R`: on the Windows check machine the temporary folder sits
+   behind a junction, so `git` reported `D:\d\temp\...` while
+   `normalizePath()` gave `D:\temp\...`. The test now accepts the repository
+   path in both R's form and `git`'s own form (`git rev-parse --show-toplevel`);
+   on Linux and macOS these are identical, so the check is unchanged there.
+3. `test-version-check.R`: `file.symlink()` needs extra privileges on Windows.
+   The test now skips when a symbolic link cannot be created.
+4. "Possibly misspelled words in DESCRIPTION": the Description now spells out
+   SDK as "software development kit (SDK)". The Title keeps the acronym, so the
+   NOTE may still list it. Anthropic is the name of the company that publishes
+   'Claude Code'; both words are spelled correctly.
 
-2. **Spelling in DESCRIPTION.** Software names are quoted ('Claude Code', 'JSON',
-   'Shiny', 'claude-agent-sdk', 'subprocess'), and the Title now quotes
-   'Claude Code' as well.
+Version is bumped to 0.3.1.
+
+Earlier history: the 0.2.0 submission (April 2026) raised two points, both
+addressed in 0.3.0: no example or test writes to `~/.claude` (the tests point
+`CLAUDE_CONFIG_DIR` at a folder under `tempdir()`, and the session examples use a
+throwaway folder under `tempdir()`), and software names are quoted in Title and
+Description.
 
 ## R CMD check results
 
 0 errors | 0 warnings | 1 note
 
-* This is a new submission (the earlier 0.2.0 submission was not accepted).
-
-The offline build machine also reports "checking for future file timestamps ...
-NOTE: unable to verify current time"; it does not occur on connected check
-servers.
+* This is a new submission.
 
 ## Test environments
 
-* Local: Linux x86_64 (Ubuntu 22.04), R 4.4.3: `R CMD check --as-cran`
-* R-hub (GitHub Actions), R-devel (2026-12-11/12):
-  - linux (Ubuntu, R-devel): OK
-  - windows (Windows Server, R-devel UCRT): OK
-  - macos-arm64 (macOS, Apple silicon, R-devel): OK
+TEST_ENVS_PLACEHOLDER
 
 ## SystemRequirements: Claude Code CLI
 
