@@ -16,7 +16,7 @@ package code is unchanged; only the tests and DESCRIPTION changed:
    The test now skips when a symbolic link cannot be created.
 4. "Possibly misspelled words in DESCRIPTION": the Description now spells out
    SDK as "software development kit (SDK)". The Title keeps the acronym, so the
-   NOTE may still list it. Anthropic is the name of the company that publishes
+   NOTE still lists it (2:14 in the Title, 6:42 where it is spelled out). Anthropic is the name of the company that publishes
    'Claude Code'; both words are spelled correctly.
 
 Version is bumped to 0.3.1.
@@ -35,7 +35,15 @@ Description.
 
 ## Test environments
 
-TEST_ENVS_PLACEHOLDER
+* Posit Workbench pod: Linux x86_64 (Ubuntu 22.04), R 4.4.3:
+  `R CMD check --as-cran`: 1 NOTE ("unable to verify current time"; the build
+  machine is offline, the NOTE does not occur on connected check servers).
+* win-builder, R-devel (2026-12-12 r91071 ucrt): 1 NOTE (new submission;
+  possibly misspelled word SDK, see above).
+* R-hub (GitHub Actions), R-devel (2026-12-13):
+  - linux (Ubuntu, R-devel): OK
+  - windows (Windows Server, R-devel UCRT): OK
+  - macos-arm64 (macOS, Apple silicon, R-devel): OK
 
 ## SystemRequirements: Claude Code CLI
 
